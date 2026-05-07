@@ -1,0 +1,1312 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PC do Foxy</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;}
+body{display:flex;align-items:flex-end;justify-content:center;font-family:'Share Tech Mono',monospace;}
+
+.scene{position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 20%,#06030a 0%,#000 65%);z-index:0;}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:190;
+  background:radial-gradient(ellipse 70% 65% at 50% 50%,transparent 15%,rgba(0,0,0,0.82) 100%);}
+.particles{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;}
+@keyframes rise{from{transform:translateY(100vh);opacity:0;}8%{opacity:.45;}92%{opacity:.1;}to{transform:translateY(-60px) translateX(15px);opacity:0;}}
+
+/* RADIO */
+.radio-wrap{
+  position:fixed;bottom:0;right:4vw;height:26vh;z-index:6;
+  display:flex;align-items:flex-end;padding-bottom:10px;
+}
+.radio-body{
+  width:80px;
+  background:linear-gradient(160deg,#c8c0a8,#a09878);
+  border-radius:6px 6px 4px 4px;
+  padding:6px 6px 8px;
+  box-shadow:2px 4px 12px rgba(0,0,0,.8),inset 0 1px 2px rgba(255,255,255,.2);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.radio-speaker{
+  width:62px;height:34px;
+  background:#222;border-radius:3px;
+  display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr);
+  gap:2px;padding:4px;
+}
+.radio-speaker span{background:#444;border-radius:50%;}
+.radio-dial-row{display:flex;gap:5px;align-items:center;}
+.radio-dial{
+  width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#d4c88a,#8a7840);
+  box-shadow:0 1px 4px rgba(0,0,0,.6);
+}
+.radio-dial-sm{
+  width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#c0b878,#786830);
+  box-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.radio-antenna{
+  width:3px;height:36px;
+  background:linear-gradient(180deg,#bbb,#888);
+  border-radius:2px;margin-bottom:2px;
+  transform:rotate(8deg);transform-origin:bottom center;
+}
+.radio-led{
+  width:6px;height:6px;border-radius:50%;
+  background:#cc0000;box-shadow:0 0 5px #ff0000;
+  animation:ledp 1.2s ease-in-out infinite;
+}
+.radio-brand{font-size:6px;font-family:'Courier New',monospace;color:#666;letter-spacing:1px;}
+
+/* TELEMÓVEL */
+.phone-wrap{
+  position:fixed;bottom:0;left:4vw;height:26vh;z-index:6;
+  display:flex;align-items:flex-end;padding-bottom:12px;
+}
+.phone-body{
+  width:68px;height:120px;
+  background:linear-gradient(160deg,#3a3a3a,#181818);
+  border-radius:12px;border:2px solid #555;
+  box-shadow:3px 6px 20px rgba(0,0,0,.95),inset 0 1px 3px rgba(255,255,255,.1),0 0 12px rgba(80,80,255,.08);
+  display:flex;flex-direction:column;align-items:center;
+  padding:6px 5px 8px;gap:5px;cursor:pointer;position:relative;overflow:hidden;
+}
+.phone-body::before{
+  content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);
+  width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#444,#111);
+  border:1px solid #666;
+}
+.phone-screen{
+  width:56px;height:86px;background:#000;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;margin-top:8px;
+  border:1px solid #444;
+}
+.phone-screen-off{
+  width:100%;height:100%;background:#060606;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+}
+.phone-btn{
+  width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#555,#222);
+  border:1.5px solid #666;box-shadow:0 1px 4px rgba(0,0,0,.8);
+}
+.phone-batt-warn{
+  position:absolute;inset:0;background:#000;border-radius:4px;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.phone-batt-warn.on{display:flex;}
+.phone-batt-icon{font-size:22px;}
+.phone-batt-txt{font-size:7.5px;font-family:'Courier New',monospace;color:#ff4444;text-align:center;line-height:1.4;font-weight:bold;}
+
+@keyframes charging{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+.phone-charging .phone-screen-off{
+  background:linear-gradient(270deg,#003300,#006600,#003300);
+  background-size:200% 200%;
+  animation:charging 1.5s ease infinite;
+}
+.phone-charge-txt{
+  position:absolute;font-size:6px;font-family:'Courier New',monospace;
+  color:#44ff44;text-align:center;line-height:1.4;
+}
+
+.tb-start{
+  height:18px;
+  background:linear-gradient(135deg,#1a1a1a,#000);
+  border:1px solid #555;border-bottom-color:#222;border-right-color:#222;
+  color:#fff;font-size:11px;font-weight:bold;font-family:'Courier New',monospace;
+  padding:0 8px;cursor:pointer;display:flex;align-items:center;gap:3px;
+  min-width:28px;
+}
+.tb-start:hover{background:linear-gradient(135deg,#333,#111);}
+
+#start-menu{
+  position:absolute;bottom:24px;left:0;
+  width:200px;
+  background:#d4d0c8;
+  border:2px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  box-shadow:3px 3px 0 #000;z-index:50;display:none;
+}
+#start-menu.open{display:block;}
+.sm-header{
+  background:linear-gradient(180deg,#000080,#1a1a1a);
+  padding:8px 8px 6px;display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid #000;
+}
+.sm-logo{
+  font-size:18px;font-family:'Courier New',monospace;font-weight:bold;
+  color:#fff;text-shadow:0 0 8px rgba(100,150,255,.5);
+}
+.sm-user{font-size:9px;font-family:'Courier New',monospace;color:#aaa;}
+.sm-sep{height:1px;background:#808080;margin:2px 0;border-top:1px solid #fff;}
+.sm-item{
+  padding:4px 10px;font-size:9.5px;font-family:'Courier New',monospace;
+  color:#000;cursor:pointer;display:flex;align-items:center;gap:7px;
+  white-space:nowrap;
+}
+.sm-item:hover{background:#000080;color:#fff;}
+.sm-item.disabled{color:#888;cursor:not-allowed;}
+.sm-item.disabled:hover{background:transparent;color:#888;}
+.sm-footer{
+  border-top:2px solid #808080;margin-top:2px;padding:3px 4px;
+  display:flex;justify-content:flex-end;
+}
+.sm-off{
+  font-size:8.5px;font-family:'Courier New',monospace;
+  background:#d4d0c8;border:1px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  padding:2px 8px;cursor:pointer;color:#000;
+}
+.sm-off:hover{background:#cc0000;color:#fff;}
+
+.wp-syscorp{
+  position:absolute;inset:0;width:100%;height:100%;
+  background:radial-gradient(ellipse at 50% 40%,#0a0a2a 0%,#000 70%);
+  display:flex;align-items:center;justify-content:center;
+}
+.wp-syscorp-logo{
+  font-size:60px;font-family:'Courier New',monospace;font-weight:bold;
+  color:rgba(255,255,255,0.06);letter-spacing:8px;user-select:none;
+}
+
+#win-cfg{
+  position:absolute;top:20px;left:30px;width:340px;
+  background:#d4d0c8;
+  border:2px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  box-shadow:3px 3px 0 #000;display:none;z-index:26;
+}
+#win-cfg.open{display:block;}
+.cfg-body{display:flex;height:200px;}
+.cfg-left{
+  width:110px;background:#f0ece4;border-right:1px solid #aaa;
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.cfg-cat{
+  padding:5px 8px;font-size:9px;font-family:'Courier New',monospace;
+  color:#000;cursor:pointer;display:flex;align-items:center;gap:5px;
+  border-bottom:1px solid #ddd;
+}
+.cfg-cat:hover{background:#000080;color:#fff;}
+.cfg-cat.act{background:#000080;color:#fff;}
+.cfg-right{flex:1;padding:8px;overflow-y:auto;background:#fff;}
+.cfg-section{display:none;}
+.cfg-section.on{display:block;}
+.cfg-title{font-size:9px;font-family:'Courier New',monospace;font-weight:bold;
+  color:#000;border-bottom:1px solid #ccc;padding-bottom:3px;margin-bottom:6px;}
+.cfg-row{margin-bottom:6px;}
+.cfg-label{font-size:8.5px;font-family:'Courier New',monospace;color:#333;display:block;margin-bottom:3px;}
+.cfg-opt{
+  display:flex;align-items:center;gap:5px;padding:3px 5px;cursor:pointer;
+  font-size:8.5px;font-family:'Courier New',monospace;color:#000;
+  border:1px solid transparent;
+}
+.cfg-opt:hover{background:#e8e4dc;border-color:#aaa;}
+.cfg-opt.sel{background:#000080;color:#fff;}
+.cfg-opt input[type=radio]{accent-color:#000080;}
+.cfg-device{
+  border:1px solid #aaa;padding:5px;margin-bottom:5px;background:#f8f8f8;
+}
+.cfg-device-name{font-size:8.5px;font-family:'Courier New',monospace;font-weight:bold;color:#000;}
+.cfg-device-status{font-size:7.5px;font-family:'Courier New',monospace;color:#666;margin:2px 0;}
+.cfg-accept{
+  font-size:8px;font-family:'Courier New',monospace;
+  background:#d4d0c8;border:1px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  padding:2px 8px;cursor:pointer;color:#000;margin-top:3px;
+}
+.cfg-accept:hover{background:#000080;color:#fff;}
+.cfg-accept:disabled{opacity:.5;cursor:not-allowed;}
+
+.desk{position:fixed;bottom:0;left:0;right:0;height:26vh;
+  background:linear-gradient(180deg,#0f0804 0%,#080502 100%);border-top:1px solid #1c0e06;z-index:5;}
+.desk::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,#301508 30%,#4a2010 50%,#301508 70%,transparent);
+  box-shadow:0 2px 18px rgba(60,20,5,.5);}
+.desk::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(91deg,transparent 0,transparent 55px,rgba(0,0,0,.18) 55px,rgba(0,0,0,.18) 56px);opacity:.4;}
+.keyboard{
+  position:absolute;bottom:12px;left:50%;transform:translateX(-50%) perspective(420px) rotateX(28deg);
+  width:220px;height:72px;
+  background:linear-gradient(160deg,#c8c0a8 0%,#b0a890 50%,#a09878 100%);
+  border-radius:5px 5px 8px 8px;
+  box-shadow:0 6px 18px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.6),
+    inset 0 1px 3px rgba(255,255,255,.25),inset 0 -2px 5px rgba(0,0,0,.3);
+}
+.keyboard::before{
+  content:'';position:absolute;top:7px;left:6px;right:6px;bottom:8px;
+  background:
+    repeating-linear-gradient(0deg,transparent 0,transparent 9px,rgba(0,0,0,.22) 9px,rgba(0,0,0,.22) 10px),
+    repeating-linear-gradient(90deg,transparent 0,transparent 12px,rgba(0,0,0,.18) 12px,rgba(0,0,0,.18) 13px);
+  border-radius:2px;
+}
+.keyboard::after{
+  content:'';position:absolute;bottom:9px;left:50%;transform:translateX(-50%);
+  width:80px;height:7px;
+  background:linear-gradient(180deg,#9a9278,#888068);
+  border-radius:2px;
+  box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 1px 2px rgba(255,255,255,.1);
+}
+
+.mouse{
+  position:absolute;bottom:10px;left:calc(50% + 130px);
+  transform:perspective(300px) rotateX(20deg) rotateZ(-8deg);
+  width:38px;height:60px;
+  background:linear-gradient(145deg,#c4bc9e 0%,#a8a080 50%,#908870 100%);
+  border-radius:50% 50% 40% 40% / 60% 60% 40% 40%;
+  box-shadow:0 5px 14px rgba(0,0,0,.8),inset 0 1px 3px rgba(255,255,255,.2);
+}
+.mouse::before{
+  content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:30px;height:22px;
+  border-top:1px solid rgba(0,0,0,.3);
+  border-left:none;border-right:none;
+  background:linear-gradient(90deg,#b0a888 49%,rgba(0,0,0,.2) 49%,rgba(0,0,0,.2) 51%,#a89e7a 51%);
+  border-radius:6px 6px 0 0;
+}
+.mouse::after{
+  content:'';position:absolute;top:18px;left:50%;transform:translateX(-50%);
+  width:6px;height:10px;
+  background:linear-gradient(180deg,#787060,#58504a);
+  border-radius:3px;
+  box-shadow:0 1px 3px rgba(0,0,0,.6);
+}
+.mouse-cord{
+  position:absolute;bottom:64px;left:calc(50% + 147px);
+  width:2px;height:55px;
+  background:linear-gradient(180deg,#484038,#2a2218);
+  border-radius:2px;
+  transform:perspective(300px) rotateX(10deg) rotate(8deg);
+  transform-origin:bottom center;
+  box-shadow:1px 0 3px rgba(0,0,0,.5);
+}
+
+.paper{
+  position:absolute;bottom:6px;left:calc(50% - 340px);
+  transform:perspective(350px) rotateX(30deg) rotate(-6deg);
+  width:65px;height:48px;
+  background:linear-gradient(155deg,#e8e4d8,#d8d4c4);
+  border-radius:1px;
+  box-shadow:1px 4px 12px rgba(0,0,0,.8),inset 0 0 10px rgba(0,0,0,.08);
+  opacity:0.82;
+}
+.paper::before{
+  content:'';position:absolute;inset:4px;
+  background:
+    repeating-linear-gradient(180deg,transparent 0,transparent 8px,rgba(80,110,180,.13) 8px,rgba(80,110,180,.13) 9px);
+}
+.paper::after{
+  content:'0107';
+  position:absolute;top:55%;left:50%;transform:translate(-50%,-50%) rotateZ(1deg);
+  font-family:'Courier New',monospace;font-size:10px;font-weight:bold;letter-spacing:3px;
+  color:rgba(50,35,15,0.13);
+  text-shadow:none;
+}
+
+.monitor-wrap{
+  position:fixed;bottom:22vh;left:50%;
+  transform:translateX(-50%);
+  transform-origin:center bottom;
+  z-index:10;display:flex;flex-direction:column;align-items:center;transition:filter 1.5s;
+}
+.monitor-wrap.powered{filter:drop-shadow(0 40px 70px rgba(60,100,200,.18));}
+
+@media (max-width: 700px) {
+  .desk{ height:18vh; }
+  .keyboard{ width:140px; height:46px; bottom:6px; }
+  .paper{ left:calc(50% - 175px); bottom:4px; width:55px; height:42px; }
+  .mon-neck{ width:90px; }
+  .mon-foot{ width:160px; }
+}
+.mon-glow{position:absolute;inset:-30px;z-index:-1;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(50,90,200,.12),transparent 70%);
+  opacity:0;transition:opacity 1.5s;pointer-events:none;}
+.monitor-wrap.powered .mon-glow{opacity:1;}
+.monitor-body{width:650px;
+  background:linear-gradient(155deg,#2a2a2a 0%,#1e1e1e 50%,#141414 100%);
+  border-radius:14px 14px 10px 10px;padding:16px 16px 26px 16px;position:relative;
+  box-shadow:0 0 0 1px #2e2e2e,0 0 0 3px #0a0a0a,6px 10px 40px rgba(0,0,0,.95),
+    inset 0 2px 4px rgba(255,255,255,.06),inset 0 -3px 8px rgba(0,0,0,.7);}
+.screen-bezel{background:#040404;border-radius:8px;padding:8px;position:relative;
+  box-shadow:inset 0 0 35px rgba(0,0,0,.98),inset 3px 3px 10px rgba(0,0,0,.8);}
+.screen-bezel::after{content:'';position:absolute;top:8px;left:8px;right:8px;bottom:8px;
+  border-radius:4px;pointer-events:none;z-index:60;
+  background:linear-gradient(130deg,rgba(255,255,255,.025) 0%,transparent 45%);}
+.screen{width:590px;height:368px;background:#000;position:relative;overflow:hidden;border-radius:4px;cursor:crosshair;}
+.crt{position:absolute;inset:0;pointer-events:none;z-index:55;border-radius:inherit;}
+.crt::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.11) 2px,rgba(0,0,0,.11) 4px);}
+.crt::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 115% 115% at 50% 50%,transparent 45%,rgba(0,0,0,.55) 100%);}
+@keyframes flicker{0%,88%,93%,98%,100%{opacity:1;}90%{opacity:.72;}95%{opacity:.88;}}
+.screen{animation:flicker 14s infinite;}
+
+.s-state{position:absolute;inset:0;display:none;}
+.s-state.on{display:block;}
+#s-off{background:#000;display:flex;align-items:center;justify-content:center;}
+#s-off.on{display:flex;}
+.off-dot{width:3px;height:3px;background:rgba(180,210,255,.35);border-radius:50%;
+  box-shadow:0 0 18px 10px rgba(140,180,255,.07);animation:dotpulse 6s ease-in-out infinite;}
+@keyframes dotpulse{0%,100%{transform:scale(1);opacity:.35;}50%{transform:scale(2.5);opacity:.65;}}
+#s-boot{background:#000;padding:10px 12px;overflow:hidden;
+  font-family:'VT323',monospace;font-size:13px;line-height:1.55;color:#999;}
+
+#s-desk{background:#000;}
+#wallpaper{position:absolute;inset:0;width:100%;height:100%;}
+.desktop{position:absolute;inset:0 0 24px 0;}
+.icon-col{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:6px;}
+.d-icon{width:70px;display:flex;flex-direction:column;align-items:center;
+  padding:5px 3px;border-radius:2px;cursor:pointer;user-select:none;}
+.d-icon:hover{background:rgba(255,255,255,.2);outline:1px dotted rgba(255,255,255,.5);}
+.d-icon.sel{background:rgba(0,60,180,.55);outline:1px dotted rgba(180,200,255,.6);}
+.d-icon-img{width:40px;height:40px;display:block;margin:0 auto 4px;pointer-events:none;image-rendering:pixelated;}
+.d-icon-lbl{font-size:9.5px;color:#fff;text-align:center;pointer-events:none;
+  text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;
+  font-family:'Courier New',monospace;line-height:1.2;word-break:break-word;}
+
+.taskbar{position:absolute;bottom:0;left:0;right:0;height:24px;
+  background:linear-gradient(180deg,#d4d0c8 0%,#b8b4ac 100%);border-top:2px solid #fff;
+  display:flex;align-items:center;padding:0 2px;z-index:15;box-shadow:0 -1px 4px rgba(0,0,0,.4);}
+.tb-start{height:18px;background:linear-gradient(135deg,#088000,#066000);
+  border:1px solid #fff;border-bottom-color:#666;border-right-color:#666;
+  color:#fff;font-size:9px;font-weight:bold;font-family:'Courier New',monospace;
+  padding:0 8px;cursor:pointer;display:flex;align-items:center;gap:3px;}
+.tb-clock{margin-left:auto;font-size:9px;color:#000;font-family:'Courier New',monospace;
+  background:#d4d0c8;border:1px solid #888;border-top-color:#fff;border-left-color:#fff;padding:1px 5px;}
+
+.os-win{position:absolute;background:#d4d0c8;
+  border:2px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  box-shadow:2px 2px 0 #000;display:none;z-index:20;user-select:none;cursor:default;}
+.os-win.open{display:block;}
+.win-tb{height:20px;background:linear-gradient(90deg,#000080 0%,#1080d0 100%);
+  display:flex;align-items:center;padding:0 3px 0 5px;gap:3px;}
+.win-tb-title{flex:1;color:#fff;font-size:10px;font-family:'Courier New',monospace;white-space:nowrap;overflow:hidden;}
+.win-x{width:14px;height:12px;background:#d4d0c8;
+  border:1px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  color:#000;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-family:monospace;line-height:1;}
+.win-x:hover{background:#cc0000;color:#fff;}
+.win-menu{border-bottom:1px solid #808080;padding:1px 4px;font-size:9px;
+  font-family:'Courier New',monospace;color:#000;display:flex;gap:8px;}
+.win-menu span{padding:1px 4px;cursor:pointer;}
+.win-menu span:hover{background:#000080;color:#fff;}
+.win-body{padding:6px;background:#fff;min-height:75px;border-top:1px solid #888;
+  display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;}
+.win-status{font-size:8.5px;font-family:'Courier New',monospace;color:#000;
+  border-top:1px solid #808080;padding:2px 6px;background:#d4d0c8;}
+.f-icon{width:62px;display:flex;flex-direction:column;align-items:center;
+  padding:4px;cursor:pointer;border-radius:1px;}
+.f-icon:hover{background:rgba(0,0,128,.12);}
+.f-icon-img{width:34px;height:34px;pointer-events:none;}
+.f-icon-lbl{font-size:8.5px;font-family:'Courier New',monospace;color:#000;text-align:center;margin-top:3px;pointer-events:none;}
+
+/* ENDERMAIL */
+#win-mail{
+  position:absolute;top:4px;left:0;
+  width:556px;height:322px;
+  background:#120018;
+  border:2px solid #9900ee;border-bottom-color:#5500aa;border-right-color:#5500aa;
+  box-shadow:0 0 22px rgba(140,0,255,.3),2px 2px 0 #000;
+  display:none;z-index:25;user-select:none;flex-direction:column;
+}
+#win-mail.open{display:flex;}
+.em-tb{height:22px;flex-shrink:0;
+  background:linear-gradient(90deg,#350055 0%,#8800dd 55%,#5500bb 100%);
+  display:flex;align-items:center;padding:0 5px;border-bottom:1px solid #7700cc;}
+.em-logo{flex:1;font-size:13px;color:#e8bbff;font-family:'VT323',monospace;letter-spacing:2px;}
+.em-logo b{color:#ff88ff;text-shadow:0 0 8px #ff00ff;}
+.em-x{width:14px;height:13px;background:#1a0028;border:1px solid #9900ee;
+  color:#cc88ff;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:monospace;}
+.em-x:hover{background:#cc0000;color:#fff;border-color:#ff0000;}
+.em-body{display:flex;flex:1;overflow:hidden;}
+.em-left{width:108px;flex-shrink:0;background:#0d0016;border-right:1px solid #440088;
+  display:flex;flex-direction:column;}
+.em-actions{padding:5px;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid #330060;}
+.em-btn{padding:3px 5px;font-size:8.5px;font-family:'Courier New',monospace;
+  background:linear-gradient(180deg,#260040,#180030);
+  border:1px solid #7700cc;border-bottom-color:#3d0088;border-right-color:#3d0088;
+  color:#cc88ff;cursor:pointer;text-align:left;display:flex;align-items:center;gap:3px;white-space:nowrap;}
+.em-btn:hover{background:linear-gradient(180deg,#420060,#2c0050);color:#ff99ff;}
+.em-btn:active{border-color:#3d0088;border-bottom-color:#7700cc;border-right-color:#7700cc;}
+.em-btn.dis{opacity:.32;cursor:not-allowed;}
+.em-btn.dis:hover{background:linear-gradient(180deg,#260040,#180030);color:#cc88ff;}
+.em-folders{padding:5px;flex:1;display:flex;flex-direction:column;gap:1px;}
+.em-fold{font-size:8.5px;font-family:'Courier New',monospace;color:#aa66dd;
+  padding:3px 4px;cursor:pointer;display:flex;align-items:center;gap:3px;}
+.em-fold:hover{background:rgba(139,0,255,.2);color:#dd99ff;}
+.em-fold.act{background:rgba(100,0,180,.38);color:#ffaaff;border-left:2px solid #aa00ff;}
+.em-list{width:166px;flex-shrink:0;background:#100018;border-right:1px solid #440088;overflow-y:auto;}
+.em-list::-webkit-scrollbar{width:5px;background:#0a0012;}
+.em-list::-webkit-scrollbar-thumb{background:#440088;}
+.em-item{padding:5px 6px;border-bottom:1px solid #220035;cursor:pointer;}
+.em-item:hover{background:rgba(130,0,230,.18);}
+.em-item.sel{background:rgba(80,0,150,.45);border-left:2px solid #bb00ff;}
+.em-from{font-size:9px;color:#ff88ff;font-family:'Courier New',monospace;font-weight:bold;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.em-dt{font-size:7.5px;color:#773399;font-family:'Courier New',monospace;margin:1px 0;}
+.em-subj{font-size:8px;color:#cc88ee;font-family:'Courier New',monospace;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic;}
+.em-item.unread .em-from{color:#ffaaff;text-shadow:0 0 6px rgba(255,100,255,.35);}
+.em-item.unread .em-subj{color:#ffddff;}
+.em-item.sent .em-from{color:#88ccff;}
+.em-item.sent .em-subj{color:#6699cc;font-style:italic;}
+.em-view{flex:1;background:#0a0012;overflow-y:auto;display:flex;flex-direction:column;}
+.em-view::-webkit-scrollbar{width:5px;background:#080010;}
+.em-view::-webkit-scrollbar-thumb{background:#440088;}
+.em-vhdr{padding:7px 9px;border-bottom:1px solid #2c0050;background:linear-gradient(180deg,#160028,#0a0012);flex-shrink:0;}
+.em-vmeta{font-size:8.5px;font-family:'Courier New',monospace;color:#aa66cc;line-height:1.75;}
+.em-vmeta .lbl{color:#5c2288;}
+.em-vmeta .val{color:#dd99ff;}
+.em-vmeta .subj-line{color:#ff99ff;font-size:10px;font-weight:bold;margin-top:2px;display:block;}
+.em-vbody{padding:9px 11px;flex:1;font-size:9.5px;font-family:'Courier New',monospace;
+  color:#cc99ee;line-height:1.7;}
+.em-vbody p{margin-bottom:9px;}
+.em-empty{flex:1;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-family:'Courier New',monospace;color:#280044;}
+
+/* DOCUMENTO REGISTOS */
+#win-reg{position:absolute;top:18px;left:76px;width:415px;
+  background:#f5f0e8;
+  border:2px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  box-shadow:3px 3px 0 #000;display:none;z-index:22;
+  max-height:280px;display:none;flex-direction:column;}
+#win-reg.open{display:flex;}
+.reg-ruler{height:15px;background:linear-gradient(180deg,#e8e4dc,#d8d4cc);
+  border-bottom:1px solid #aaa;display:flex;align-items:center;padding:0 8px;
+  font-size:7px;font-family:'Courier New',monospace;color:#777;gap:14px;flex-shrink:0;}
+.reg-scroll{flex:1;overflow-y:auto;margin:3px;}
+.reg-scroll::-webkit-scrollbar{width:14px;}
+.reg-scroll::-webkit-scrollbar-track{background:#d4d0c8;border-left:1px solid #808080;}
+.reg-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c0bbb0,#a8a398);
+  border:1px solid #fff;border-bottom-color:#808080;border-right-color:#808080;}
+.reg-scroll::-webkit-scrollbar-button{background:#d4d0c8;height:14px;
+  border:1px solid #fff;border-bottom-color:#808080;border-right-color:#808080;display:block;}
+.reg-body{background:#fff;min-height:170px;padding:16px 20px;
+  font-size:11px;font-family:'Courier New',monospace;color:#1a1a1a;line-height:1.9;
+  border:1px solid #ccc;}
+.reg-body .reg-date{font-size:8px;color:#888;text-align:right;margin-bottom:6px;}
+.reg-body .reg-title{font-size:12px;font-weight:bold;color:#111;margin-bottom:8px;
+  border-bottom:1px solid #ddd;padding-bottom:4px;letter-spacing:1px;}
+.reg-body p{margin-bottom:8px;}
+
+#win-arq{top:30px;left:82px;width:278px;}
+
+#modal-pass{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:262px;background:#d4d0c8;
+  border:2px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  box-shadow:3px 3px 0 #000;z-index:35;display:none;}
+#modal-pass.open{display:block;}
+.modal-tb{height:20px;background:linear-gradient(90deg,#7a0000 0%,#bb1010 100%);
+  display:flex;align-items:center;padding:0 3px 0 5px;}
+.modal-tb-title{flex:1;color:#fff;font-size:10px;font-family:'Courier New',monospace;}
+.modal-body{padding:9px;}
+.modal-msg{display:block;font-size:9.5px;font-family:'Courier New',monospace;color:#000;margin-bottom:4px;}
+.modal-input{width:100%;padding:3px 6px;font-size:11px;font-family:'Courier New',monospace;
+  background:#fff;border:1px solid #808080;border-top-color:#000;border-left-color:#000;
+  outline:none;margin-bottom:4px;letter-spacing:3px;}
+.modal-err{min-height:11px;font-size:9px;font-family:'Courier New',monospace;color:#880000;margin-bottom:5px;}
+.modal-btns{display:flex;justify-content:flex-end;gap:5px;}
+.os-btn{background:#d4d0c8;border:2px solid #fff;border-bottom-color:#808080;border-right-color:#808080;
+  font-size:10px;font-family:'Courier New',monospace;padding:2px 12px;cursor:pointer;color:#000;}
+.os-btn:hover{background:#e0ddd6;}
+.os-btn:active{border-top-color:#808080;border-left-color:#808080;border-bottom-color:#fff;border-right-color:#fff;}
+
+#cur{position:absolute;width:14px;height:14px;border:1.5px solid rgba(255,255,255,.7);
+  border-radius:50%;pointer-events:none;z-index:65;transform:translate(-50%,-50%);display:none;
+  box-shadow:0 0 4px rgba(255,255,255,.3);}
+#cur::before,#cur::after{content:'';position:absolute;background:rgba(255,255,255,.6);}
+#cur::before{width:1px;height:6px;left:50%;top:50%;transform:translate(-50%,-50%);}
+#cur::after{width:6px;height:1px;left:50%;top:50%;transform:translate(-50%,-50%);}
+
+.monitor-panel{display:flex;align-items:center;padding:6px 14px 0;gap:8px;}
+.monitor-brand{font-size:9px;color:#252525;font-family:'Share Tech Mono',monospace;letter-spacing:3px;text-transform:uppercase;}
+.mon-controls{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.adj-btn{width:6px;height:10px;background:linear-gradient(180deg,#2e2e2e,#1e1e1e);border:none;border-radius:1px;cursor:pointer;}
+.adj-btn:hover{background:linear-gradient(180deg,#444,#2a2a2a);}
+.adj-btn-mgr{width:6px;height:10px;background:linear-gradient(180deg,#2e2e2e,#1e1e1e);border:none;border-radius:1px;cursor:pointer;position:relative;}
+.adj-btn-mgr:hover{background:linear-gradient(180deg,#1a1a3a,#0a0a1a);box-shadow:0 0 4px rgba(80,80,255,.4);}
+#power-led{width:7px;height:7px;border-radius:50%;background:#2a0000;box-shadow:0 0 3px #440000;transition:all .6s;}
+#power-led.on{background:#00dd00;box-shadow:0 0 9px #00ff00,0 0 4px #00ff00;animation:ledp 3.5s ease-in-out infinite;}
+@keyframes ledp{0%,100%{opacity:1;}50%{opacity:.55;}}
+#power-btn{width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#3c3c3c 0%,#1e1e1e 100%);
+  border:none;cursor:pointer;position:relative;
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.07),0 3px 6px rgba(0,0,0,.85),0 0 0 1px #0f0f0f;
+  transition:transform .1s;}
+#power-btn::after{content:'⏻';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  color:#404040;font-size:14px;transition:color .5s;}
+#power-btn:hover::after{color:#88ccff;}
+#power-btn.on::after{color:#66aaee;}
+#power-btn:active{transform:scale(.92);}
+.mon-neck{width:130px;height:18px;background:linear-gradient(180deg,#1e1e1e,#181818);
+  clip-path:polygon(12% 0%,88% 0%,97% 100%,3% 100%);}
+.mon-foot{width:230px;height:13px;background:linear-gradient(180deg,#1c1c1c,#141414);
+  border-radius:0 0 10px 10px;box-shadow:0 5px 20px rgba(0,0,0,.85);}
+
+/* WEB EXCHANGE */
+#win-news{
+  position:absolute;top:4px;left:0;width:556px;height:322px;
+  background:#0a0a14;
+  border:2px solid #1a1a2e;border-bottom-color:#000;border-right-color:#000;
+  box-shadow:2px 2px 0 #000,0 0 20px rgba(50,0,100,.2);
+  display:none;z-index:25;flex-direction:column;overflow:hidden;
+}
+#win-news.open{display:flex;}
+.news-body{flex:1;min-height:0;overflow-y:scroll;background:#0a0a14;padding:0;}
+.news-body::-webkit-scrollbar{width:8px;}
+.news-body::-webkit-scrollbar-track{background:#050510;}
+.news-body::-webkit-scrollbar-thumb{background:#2a1a4a;border-radius:4px;}
+.news-tb{height:22px;flex-shrink:0;
+  background:linear-gradient(90deg,#8b0000 0%,#c0392b 55%,#8b0000 100%);
+  display:flex;align-items:center;padding:0 5px;border-bottom:2px solid #6a0000;}
+.news-tb-logo{flex:1;font-size:13px;color:#ffe8e8;font-family:'VT323',monospace;letter-spacing:3px;}
+.news-tb-logo b{color:#ffcccc;}
+.news-x{width:14px;height:13px;background:#5a0000;border:1px solid #ff6666;
+  color:#ffaaaa;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:monospace;}
+.news-x:hover{background:#cc0000;color:#fff;}
+.news-menu{height:18px;flex-shrink:0;
+  background:linear-gradient(180deg,#e8e0d0,#d8d0c0);border-bottom:1px solid #bbb;
+  display:flex;align-items:center;padding:0 8px;gap:14px;
+  font-size:8.5px;font-family:'Courier New',monospace;color:#333;}
+.news-menu span{cursor:pointer;padding:1px 4px;}
+.news-menu span:hover{background:#c0392b;color:#fff;}
+.news-body::-webkit-scrollbar{width:14px;}
+.news-body::-webkit-scrollbar-track{background:#d4d0c8;border-left:1px solid #808080;}
+.news-body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c0bbb0,#a8a398);
+  border:1px solid #fff;border-bottom-color:#808080;border-right-color:#808080;}
+.news-header{background:#c0392b;padding:6px 10px;text-align:center;border-bottom:3px double #8b0000;}
+.news-header-title{font-family:'VT323',monospace;font-size:22px;color:#fff;letter-spacing:4px;
+  text-shadow:1px 1px 0 #5a0000;}
+.news-header-date{font-size:8px;font-family:'Courier New',monospace;color:#ffcccc;margin-top:1px;}
+.news-article{padding:8px 10px;border-bottom:1px solid #ddd;}
+.news-cat{display:inline-block;background:#c0392b;color:#fff;font-size:7.5px;
+  font-family:'Courier New',monospace;padding:1px 6px;margin-bottom:4px;letter-spacing:1px;text-transform:uppercase;}
+.news-art-title{font-size:11px;font-family:'Courier New',monospace;font-weight:bold;
+  color:#1a0000;line-height:1.3;margin-bottom:6px;border-bottom:1px solid #c0392b;padding-bottom:3px;}
+.news-art-img{width:100%;max-height:90px;object-fit:cover;border:1px solid #ccc;
+  display:block;margin-bottom:6px;image-rendering:auto;}
+.news-art-img-err{width:100%;height:55px;background:#e8e0d0;border:1px solid #ccc;
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;font-family:'Courier New',monospace;color:#999;margin-bottom:6px;}
+.news-art-body{font-size:8.5px;font-family:'Courier New',monospace;color:#333;line-height:1.65;
+  column-count:2;column-gap:10px;}
+.news-art-body p{margin-bottom:5px;break-inside:avoid;}
+.news-art-quote{background:#f0e8d8;border-left:3px solid #c0392b;padding:4px 7px;margin:5px 0;
+  font-style:italic;font-size:8px;font-family:'Courier New',monospace;color:#555;break-inside:avoid;
+  column-span:all;}
+.news-status{height:16px;flex-shrink:0;background:#d4d0c8;border-top:1px solid #808080;
+  font-size:8px;font-family:'Courier New',monospace;color:#333;padding:2px 6px;}
+
+.swx-file{
+  display:flex;align-items:center;gap:8px;padding:7px 8px;
+  border:1px solid rgba(100,50,200,.12);border-radius:3px;
+  margin-bottom:4px;cursor:pointer;
+  background:rgba(255,255,255,.02);
+  transition:background .1s,border-color .1s;
+}
+.swx-file:hover{background:rgba(100,50,200,.1);border-color:rgba(150,80,255,.3);}
+.swx-icon{font-size:16px;flex-shrink:0;}
+.swx-info{flex:1;display:flex;flex-direction:column;gap:2px;}
+.swx-name{font-size:10px;font-family:'Courier New',monospace;color:#cc88ff;}
+.swx-meta{font-size:8px;font-family:'Courier New',monospace;color:rgba(180,120,255,.35);}
+.swx-badge{
+  font-size:7.5px;font-family:'Courier New',monospace;
+  padding:2px 6px;border-radius:2px;
+  background:rgba(80,0,50,.4);color:#ff6666;border:1px solid rgba(255,50,50,.2);
+}
+.swx-badge.swx-open{
+  background:rgba(0,30,60,.4);color:#66aaff;border:1px solid rgba(50,100,255,.2);
+}
+
+#news-glitch-overlay{
+  position:absolute;inset:0;z-index:200;pointer-events:none;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0);
+}
+#news-glitch-overlay.on{display:flex;}
+.glitch-txt{
+  position:absolute;
+  font-family:'VT323',monospace;
+  color:#ff3333;
+  pointer-events:none;
+  text-shadow:2px 0 #00ffff,-2px 0 #ff00ff;
+  white-space:nowrap;
+  animation:glitchfade .18s ease forwards;
+}
+@keyframes glitchfade{
+  0%{opacity:1;transform:skewX(-8deg) scale(1.1);}
+  60%{opacity:.8;}
+  100%{opacity:0;transform:skewX(4deg) scale(.95);}
+}
+@keyframes newsflicker{
+  0%,100%{filter:brightness(1);}
+  10%{filter:brightness(3) hue-rotate(180deg) saturate(5);}
+  11%{filter:brightness(1);}
+  30%{filter:brightness(2) invert(1);}
+  31%{filter:brightness(1);}
+  55%{filter:brightness(4) hue-rotate(90deg);}
+  56%{filter:brightness(1);}
+  80%{filter:brightness(.3);}
+  81%{filter:brightness(1);}
+}
+.news-glitching{animation:newsflicker .6s ease !important;}
+
+#life-fs-overlay{
+  display:none;position:fixed;inset:0;z-index:9999;background:#000;
+  flex-direction:column;
+}
+#life-fs-overlay.on{display:flex;}
+#life-fs-topbar{
+  height:28px;flex-shrink:0;
+  background:linear-gradient(90deg,#1a001a 0%,#3d0060 50%,#1a001a 100%);
+  display:flex;align-items:center;padding:0 8px;gap:6px;
+  border-bottom:1px solid #6600bb;
+}
+#life-fs-topbar span{
+  flex:1;color:#cc88ff;font-family:'VT323',monospace;font-size:14px;letter-spacing:1px;
+}
+#life-fs-close{
+  padding:2px 10px;font-family:'Courier New',monospace;font-size:10px;
+  background:#2d0045;border:1px solid #9900ee;color:#cc88ff;cursor:pointer;
+}
+#life-fs-close:hover{background:#cc0000;color:#fff;border-color:#ff0000;}
+#life-fs-iframe{flex:1;width:100%;border:none;}
+</style>
+</head>
+<body>
+
+<div class="scene"></div>
+<div class="grain"></div>
+<div class="vignette"></div>
+<div class="particles" id="particles"></div>
+
+<!-- RÁDIO -->
+<div class="radio-wrap">
+  <div class="radio-body">
+    <div class="radio-antenna"></div>
+    <div class="radio-speaker">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="radio-dial-row">
+      <div class="radio-dial"></div>
+      <div class="radio-led"></div>
+      <div class="radio-dial-sm"></div>
+    </div>
+    <div class="radio-brand">SYSCORP FM</div>
+  </div>
+  <div id="radio-play-btn" onclick="startRadio()" style="
+    cursor:pointer;font-size:7px;font-family:'Courier New',monospace;
+    color:#aaa;background:#111;border:1px solid #444;padding:2px 5px;
+    border-radius:2px;margin-top:1px;">▶ PLAY</div>
+  <audio id="radio-audio" src="Radio1.mp3" loop></audio>
+</div>
+
+<!-- TELEMÓVEL -->
+<div class="phone-wrap">
+  <div class="phone-body" id="phone-body" onclick="window.open('telemovel.html','telemovel','width=360,height=680')">
+    <div class="phone-screen" id="phone-screen">
+      <div class="phone-screen-off" id="phone-screen-off"></div>
+      <div class="phone-batt-warn" id="phone-batt">
+        <span class="phone-batt-icon">🪫</span>
+        <span class="phone-batt-txt">Sem<br>Bateria</span>
+      </div>
+      <div class="phone-charge-txt" id="phone-charge-txt" style="display:none;"></div>
+    </div>
+    <div class="phone-btn"></div>
+  </div>
+</div>
+
+<div class="desk">
+  <div class="keyboard"></div>
+  <div class="paper"></div>
+</div>
+
+<div class="monitor-wrap" id="monWrap">
+  <div class="mon-glow"></div>
+  <div class="monitor-body">
+    <div class="screen-bezel">
+      <div class="screen" id="screen">
+        <div class="crt"></div>
+        <div id="cur"></div>
+
+        <div class="s-state on" id="s-off">
+          <div style="width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;">
+            <div class="off-dot"></div>
+          </div>
+        </div>
+
+        <div class="s-state" id="s-boot"></div>
+
+        <div class="s-state" id="s-desk">
+          <canvas id="wallpaper" width="590" height="368"></canvas>
+          <div class="desktop">
+
+            <div class="icon-col">
+              <div class="d-icon" id="di-mail" ondblclick="openApp('mail')">
+                <svg class="d-icon-img" viewBox="0 0 40 40"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9b00ff"/><stop offset="100%" stop-color="#5500bb"/></linearGradient></defs>
+                <rect x="1" y="7" width="38" height="27" rx="3" fill="url(#mg)" stroke="#7700bb" stroke-width="1"/>
+                <polyline points="1,7 20,21 39,7" fill="none" stroke="#dd88ff" stroke-width="2"/>
+                <line x1="1" y1="34" x2="14" y2="20" stroke="#6600aa" stroke-width="1.5"/>
+                <line x1="39" y1="34" x2="26" y2="20" stroke="#6600aa" stroke-width="1.5"/>
+                <circle cx="29" cy="11" r="6" fill="#dd00ff" stroke="#bb00ee" stroke-width="1"/>
+                <text x="29" y="14.5" fill="#fff" font-size="7.5" text-anchor="middle" font-family="monospace" font-weight="bold">@</text></svg>
+                <span class="d-icon-lbl">Endermail</span>
+              </div>
+              <div class="d-icon" id="di-reg" ondblclick="openApp('reg')">
+                <svg class="d-icon-img" viewBox="0 0 40 40"><rect x="5" y="2" width="25" height="34" rx="1" fill="#f8f4ea" stroke="#ccc" stroke-width="1"/>
+                <polygon points="23,2 30,9 23,9" fill="#e0d8c8" stroke="#bbb" stroke-width="1"/>
+                <line x1="8" y1="15" x2="27" y2="15" stroke="#aaa" stroke-width="1"/>
+                <line x1="8" y1="19" x2="27" y2="19" stroke="#aaa" stroke-width="1"/>
+                <line x1="8" y1="23" x2="27" y2="23" stroke="#aaa" stroke-width="1"/>
+                <line x1="8" y1="27" x2="21" y2="27" stroke="#ccc" stroke-width="1"/>
+                <text x="15.5" y="11" fill="#888" font-size="4.5" font-family="monospace" text-anchor="middle" font-weight="bold">REGISTOS</text></svg>
+                <span class="d-icon-lbl">Doc. Registos</span>
+              </div>
+              <div class="d-icon" id="di-arq" ondblclick="openApp('arq')">
+                <svg class="d-icon-img" viewBox="0 0 40 40"><rect x="2" y="14" width="36" height="22" rx="2" fill="#f0b030" stroke="#c89020" stroke-width="1"/>
+                <rect x="2" y="9" width="15" height="7" rx="2 2 0 0" fill="#f5c040" stroke="#c89020" stroke-width="1"/>
+                <rect x="2" y="14" width="36" height="22" rx="2" fill="#f5c040" stroke="#c89020" stroke-width=".5"/></svg>
+                <span class="d-icon-lbl">Arquivos</span>
+              </div>
+              <div class="d-icon" id="di-news" ondblclick="openApp('news')">
+                <svg class="d-icon-img" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="3" fill="#0a001a" stroke="#3a0060" stroke-width="1.5"/>
+                <polygon points="20,6 30,12 30,24 20,30 10,24 10,12" fill="none" stroke="#7700cc" stroke-width="1.5"/>
+                <polygon points="20,10 27,14 27,22 20,26 13,22 13,14" fill="rgba(100,0,200,.15)" stroke="#5500aa" stroke-width="1"/>
+                <circle cx="20" cy="18" r="2.5" fill="#aa44ff"/>
+                <line x1="20" y1="6" x2="20" y2="10" stroke="#7700cc" stroke-width="1"/>
+                <line x1="20" y1="26" x2="20" y2="30" stroke="#7700cc" stroke-width="1"/>
+                <text x="20" y="37" fill="#5500aa" font-size="4" text-anchor="middle" font-family="monospace" letter-spacing="1">W·E·X</text></svg>
+                <span class="d-icon-lbl">Web Exchange</span>
+              </div>
+            </div>
+
+            <div id="col-dados" style="position:absolute;top:8px;left:58px;display:none;">
+              <div class="d-icon" id="di-dados" ondblclick="openApp('dados')">
+                <svg class="d-icon-img" viewBox="0 0 40 40"><rect x="2" y="8" width="36" height="28" rx="2" fill="#2a2a3a" stroke="#444" stroke-width="1"/>
+                <rect x="2" y="8" width="36" height="8" rx="2" fill="#3a3a5a"/>
+                <rect x="2" y="14" width="36" height="2" fill="#3a3a5a"/>
+                <rect x="6" y="20" width="10" height="3" rx="1" fill="#5555aa"/>
+                <rect x="6" y="25" width="14" height="3" rx="1" fill="#444488"/>
+                <rect x="6" y="30" width="8" height="3" rx="1" fill="#33337a"/>
+                <circle cx="32" cy="22" r="4" fill="none" stroke="#5555aa" stroke-width="1.5"/>
+                <line x1="29" y1="22" x2="35" y2="22" stroke="#5555aa" stroke-width="1"/>
+                <line x1="32" y1="19" x2="32" y2="25" stroke="#5555aa" stroke-width="1"/>
+                <text x="20" y="13" fill="#aaaacc" font-size="5" text-anchor="middle" font-family="monospace">DADOS</text></svg>
+                <span class="d-icon-lbl">Dados</span>
+              </div>
+            </div>
+
+            <!-- ENDERMAIL -->
+            <div id="win-mail">
+              <div class="em-tb"><span class="em-logo">✉ <b>Ender</b>mail</span><button class="em-x" onclick="closeApp('mail')">✕</button></div>
+              <div class="em-body">
+                <div class="em-left">
+                  <div class="em-actions"><button class="em-btn dis">✉ Novo</button><button class="em-btn dis">↩ Responder</button><button class="em-btn dis">→ Reenviar</button><button class="em-btn dis">🗑 Apagar</button></div>
+                  <div class="em-folders"><div class="em-fold act" onclick="selFold(this)">📥 Caixa entrada</div><div class="em-fold" onclick="selFold(this)">📤 Enviado</div><div class="em-fold" onclick="selFold(this)">📋 Rascunhos</div><div class="em-fold" onclick="selFold(this)">⚠ Spam</div><div class="em-fold" onclick="selFold(this)">🗑 Lixo</div></div>
+                </div>
+                <div class="em-list" id="em-list"></div>
+                <div class="em-view" id="em-view"><div class="em-empty">← Seleciona um email</div></div>
+              </div>
+            </div>
+
+            <!-- REGISTOS -->
+            <div id="win-reg" class="os-win">
+              <div class="win-tb"><span style="margin-right:3px;font-size:10px">📄</span><span class="win-tb-title">Documento de Registos — Notepad</span><button class="win-x" onclick="closeApp('reg')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Formatar</span><span>Ver</span></div>
+              <div class="reg-ruler"><span>·1</span><span>·5</span><span>·10</span><span>·15</span><span>·20</span><span>·25</span></div>
+              <div class="reg-scroll"><div class="reg-body"><div class="reg-date">Última modificação: 7/09/2024 · 10:12</div><div class="reg-title">— REGISTO PESSOAL —</div><p>Sera que ele vai aguentar da doença,<br>sera que devo ajudar?</p><br><p>Finalmente aproveitei o dia e mudei o nome do Kael no Endermail. Já não aparece como UserFriend3000, agora está normal.</p><p>O dia foi uma bosta. Estou mesmo exausto de tantas aulas de programação. Ainda bem que foi o último dia. Não aguentava mais olhar para código.</p><p>Vou começar a voltar a postar vídeos no canal. Aliás… melhor ainda.<br>Vou criar um canal só para ensinar a criar jogos. Acho que vou chamar <b>Foxy'Studio</b>.</p><br><p>Já faz 3 dias que o Kael já tem a minha casa e não sabe fazer nada a não ser tratar do jogo em vez de passar o tempo comigo, ai ai. Bom pelo menos os pais dele foram 1 semana para Paris, e ele não quis ir para estar comigo e mesmo assim não fala quase nada comigo.</p><br><div class="reg-title" style="margin-top:8px;">— 23/8/2024 —</div><p>O Kael anda completamente viciado no "Life". Ele está aqui em minha casa para passar tempo comigo, mas quase nem fala. Passa o tempo todo no computador a trabalhar no jogo.</p><p>Nem veio jogar com os amigos, nem com o próprio melhor amigo.</p><p>Juro que se amanhã ele não me recompensar, eu desisto. Caguei para o joguinho dele.</p><p>Às vezes até vejo ele a falar com o jogo… COM UMA MÁQUINA.<br>Isso é meio estranho.</p><p>Mas pronto… no final do dia ele veio finalmente ter comigo e ajudou a construir a casa no Minecraft.</p><br><div class="reg-title" style="margin-top:8px;">— 7/9/2024 —</div><p>Ajuda</p><p>Preciso de ajuda. O Kael morreu… e a culpa é minha.</p><p>Eu não devia ter discutido com ele. Não devia ter dito aquilo. Não devia ter deixado ele assim.</p><p>Desde aquele dia… eu não paro de pensar nisso. Nas palavras. No silêncio depois.</p><p>Kael… Se estás a ver isto… ou a ler isto… eu só quero que saibas uma coisa.</p><p>Tu vais ser sempre o meu melhor amigo. Não importa o que aconteça. Não importa se estás aqui… ou não.</p><p>Desculpa por aquela noite. Desculpa por não ter sido melhor amigo.</p><p>Eu prometo… Eu vou fazer com que o teu jogo não seja esquecido.</p><p>O Life… aquilo que tu criaste… não vai desaparecer.</p><p>Eu vou terminar. Eu vou mostrar a todos. Eu vou fazer com que o teu trabalho seja visto.</p><p>Eu juro.</p><p>…mesmo que alguma coisa nele não esteja certa.</p></div></div>
+              <div class="win-status" style="flex-shrink:0;">4 linha(s) · 1 ficheiro aberto · SYSCORP OS</div>
+            </div>
+
+            <!-- ARQUIVOS -->
+            <div class="os-win" id="win-arq" style="top:30px;left:82px;width:278px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📁</span><span class="win-tb-title">Arquivos</span><button class="win-x" onclick="closeApp('arq')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body">
+                <div class="f-icon" ondblclick="openApp('galeria')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#f0a828" stroke="#c89020" stroke-width="1"/><rect x="1" y="7" width="15" height="6" rx="2 2 0 0" fill="#f5c040" stroke="#c89020" stroke-width="1"/><rect x="1" y="11" width="32" height="21" rx="2" fill="#f5c040" stroke="#c89020" stroke-width=".5"/><rect x="6" y="15" width="22" height="13" rx="1" fill="#fff" stroke="#ddd" stroke-width=".5"/><rect x="7" y="16" width="20" height="11" rx="1" fill="#d0e8ff"/><circle cx="11" cy="20" r="2" fill="#ffcc44"/><polyline points="7,27 13,22 17,25 21,20 27,27" fill="none" stroke="#4488cc" stroke-width="1.2"/></svg><span class="f-icon-lbl">Galeria_de_fotos</span></div>
+                <div class="f-icon" onclick="openPass('kael')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">Desafio de Kael</span></div>
+                <div class="f-icon" onclick="openPass('clips')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">clipes de nós</span></div>
+                <div class="f-icon" onclick="openPass('set2024')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">1/9/2024</span></div>
+                <!-- NOVO: Conta do Pai -->
+                <div class="f-icon" onclick="openContaPai()"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#2a6a2a" stroke="#1a4a1a" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#2a6a2a" stroke="#1a4a1a" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#1a3a1a"/><text x="17" y="25" fill="#88ff88" font-size="6" text-anchor="middle" font-family="monospace">🔑</text></svg><span class="f-icon-lbl">Conta do Pai</span></div>
+              </div>
+              <div class="win-status">5 objeto(s)</div>
+            </div>
+
+            <!-- GALERIA DE FOTOS -->
+            <div class="os-win" id="win-galeria" style="top:35px;left:90px;width:310px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">🖼</span><span class="win-tb-title">Galeria_de_fotos</span><button class="win-x" onclick="closeApp('galeria')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body" style="flex-direction:column;gap:6px;">
+                <div class="f-icon" ondblclick="openFoto()"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#e8f0ff" stroke="#aac" stroke-width="1"/><rect x="2" y="4" width="30" height="26" rx="1" fill="#d0e4ff"/><circle cx="10" cy="11" r="3" fill="#ffe066"/><polyline points="2,24 10,16 16,20 22,13 32,24" fill="none" stroke="#4477cc" stroke-width="1.5"/></svg><span class="f-icon-lbl">Parabéns.jpg</span></div>
+                <div class="f-icon" onclick="openPass('privada')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">Privada</span></div>
+                <div class="f-icon" onclick="openPass('discussao')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">Discussão</span></div>
+              </div>
+              <div class="win-status">3 objeto(s)</div>
+            </div>
+
+            <div class="os-win" id="win-foto" style="top:50px;left:110px;width:340px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">🖼</span><span class="win-tb-title">Parabéns.jpg — Visualizador</span><button class="win-x" onclick="closeApp('foto')">✕</button></div>
+              <div style="background:#808080;padding:6px;display:flex;align-items:center;justify-content:center;min-height:180px;"><img src="Parabéns.jpg" alt="Parabéns" style="max-width:320px;max-height:220px;display:block;border:2px solid #fff;border-bottom-color:#444;border-right-color:#444;box-shadow:2px 2px 6px rgba(0,0,0,.6);" onerror="this.style.display='none';document.getElementById('foto-err').style.display='flex'"><div id="foto-err" style="display:none;width:200px;height:120px;background:#000;color:#666;font-family:'Courier New',monospace;font-size:9px;align-items:center;justify-content:center;text-align:center;border:1px solid #333;">[Parabéns.jpg<br>não encontrado]</div></div>
+              <div class="win-status">Parabéns.jpg · imagem JPEG</div>
+            </div>
+
+            <div class="os-win" id="win-privada" style="top:55px;left:95px;width:370px;">
+              <div class="win-tb"><span style="margin-right:3px;font-size:10px">📄</span><span class="win-tb-title">doc_privado.txt — Notepad</span><button class="win-x" onclick="closeApp('privada')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Formatar</span></div>
+              <div class="reg-body" style="min-height:unset;max-height:200px;overflow-y:auto;margin:3px;font-size:10.5px;line-height:1.8;"><div class="reg-date">15/09/2024</div><br><p>Venho escrever isto porque não sei com quem falar. O Kael, que se dedicou tanto no jogo, está horrível. Não consigo lhe dizer isso, ele ficaria muito triste.</p><p>Foi 1 ano a trabalhar no jogo "Life", mano, um jogo onde és o rei e mandas numa vila cheia de pessoas NPCs. É mau.</p><p><i>Desculpa Kael</i></p></div>
+              <div class="win-status">doc_privado.txt · SYSCORP OS</div>
+            </div>
+
+            <!-- LIFE PROJECT -->
+            <div class="os-win" id="win-lifegame" style="top:2px;left:2px;width:584px;z-index:28;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">🎮</span><span class="win-tb-title">Life Project — by Kael</span><button class="win-x" id="life-fs-btn" onclick="toggleLifeFS()" title="Ecrã inteiro" style="width:20px;margin-right:3px;background:#1a0028;border-color:#9900ee;color:#cc88ff;font-size:10px;">⛶</button><button class="win-x" onclick="closeApp('lifegame')">✕</button></div>
+              <div style="background:#000;display:flex;align-items:center;justify-content:center;height:318px;position:relative;overflow:hidden;"><iframe src="life.html" style="width:580px;height:316px;border:none;display:block;" onerror="" id="life-iframe"></iframe><div id="life-err" style="display:none;position:absolute;inset:0;background:#0a0a0a;color:#444;font-family:'Courier New',monospace;font-size:10px;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;"><span style="font-size:18px">🎮</span><span>life.html não encontrado na pasta.<br>Coloca o ficheiro life.html<br>na mesma pasta que o index.html</span><button class="os-btn" style="margin-top:4px;" onclick="window.open('life.html','_blank')">Abrir noutra aba</button></div></div>
+              <div class="win-status">Life Project · Versão alfa · © Kael</div>
+            </div>
+
+            <!-- DESAFIO DE KAEL -->
+            <div class="os-win" id="win-kael" style="top:38px;left:88px;width:300px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📁</span><span class="win-tb-title">Desafio de Kael</span><button class="win-x" onclick="closeApp('kael')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body"><div class="f-icon" onclick="openLifeGame()"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="2" y="3" width="30" height="26" rx="2" fill="#2a6a2a" stroke="#1a4a1a" stroke-width="1"/><rect x="3" y="4" width="28" height="18" rx="1" fill="#1a1a2e"/><circle cx="17" cy="13" r="5" fill="none" stroke="#44ff44" stroke-width="1.5"/><polygon points="15,10 15,16 20,13" fill="#44ff44"/><rect x="8" y="26" width="18" height="2" rx="1" fill="#1a4a1a"/><rect x="13" y="22" width="8" height="4" fill="#1a4a1a"/></svg><span class="f-icon-lbl">Life Project</span></div><div class="f-icon" onclick="openPass('fotos')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#f0a828" stroke="#b87010" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">fotos</span></div></div>
+              <div class="win-status">2 objeto(s)</div>
+            </div>
+
+            <!-- PASTA FOTOS -->
+            <div class="os-win" id="win-fotos" style="top:50px;left:102px;width:260px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📁</span><span class="win-tb-title">fotos</span><button class="win-x" onclick="closeApp('fotos')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body"><div class="f-icon" onclick="openImg('CERTIFICADO.jpg','CERTIFICADO.jpg')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#fffde8" stroke="#ccc" stroke-width="1"/><rect x="2" y="4" width="30" height="20" fill="#fff9c4"/><circle cx="17" cy="14" r="6" fill="none" stroke="#f0c030" stroke-width="2"/><polygon points="17,9 18.2,13 22,13 19,15.5 20,19 17,17 14,19 15,15.5 12,13 15.8,13" fill="#f0c030"/><line x1="6" y1="27" x2="28" y2="27" stroke="#ccc" stroke-width="1"/><text x="17" y="31" fill="#999" font-size="4" text-anchor="middle" font-family="monospace">CERTIFICADO</text></svg><span class="f-icon-lbl">CERTIFICADO.jpg</span></div><div class="f-icon" onclick="openImg('Capadojogo.jpg','Capadojogo.jpg')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#e8f0ff" stroke="#aac" stroke-width="1"/><rect x="2" y="4" width="30" height="26" rx="1" fill="#1a1a2e"/><text x="17" y="14" fill="#44ff44" font-size="6" text-anchor="middle" font-family="monospace" font-weight="bold">LIFE</text><text x="17" y="20" fill="#226622" font-size="4" text-anchor="middle" font-family="monospace">project</text><rect x="8" y="23" width="18" height="4" rx="1" fill="#226622"/><text x="17" y="26.5" fill="#44ff44" font-size="3.5" text-anchor="middle" font-family="monospace">PLAY</text></svg><span class="f-icon-lbl">Capadojogo.jpg</span></div></div>
+              <div class="win-status">2 objeto(s)</div>
+            </div>
+
+            <div class="os-win" id="win-imgview" style="top:55px;left:108px;width:350px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">🖼</span><span class="win-tb-title" id="imgview-title">Imagem — Visualizador</span><button class="win-x" onclick="closeApp('imgview')">✕</button></div>
+              <div style="background:#808080;padding:6px;display:flex;align-items:center;justify-content:center;min-height:180px;"><img id="imgview-img" src="" alt="" style="max-width:330px;max-height:230px;display:block;border:2px solid #fff;border-bottom-color:#444;border-right-color:#444;box-shadow:2px 2px 6px rgba(0,0,0,.6);" onerror="this.style.display='none';document.getElementById('imgview-err').style.display='flex'"><div id="imgview-err" style="display:none;width:200px;height:120px;background:#000;color:#666;font-family:'Courier New',monospace;font-size:9px;align-items:center;justify-content:center;text-align:center;border:1px solid #333;">[Imagem não encontrada]</div></div>
+              <div class="win-status" id="imgview-status">—</div>
+            </div>
+
+            <!-- WEB EXCHANGE -->
+            <div id="win-news">
+              <div id="news-glitch-overlay"></div>
+              <div style="height:22px;flex-shrink:0;background:linear-gradient(90deg,#0a001a,#150030,#0a001a);display:flex;align-items:center;padding:0 6px;border-bottom:1px solid rgba(100,50,200,.3);"><span style="flex:1;font-size:12px;color:#cc88ff;font-family:'VT323',monospace;letter-spacing:3px;">⬡ <b>SYSCORP</b> WEB EXCHANGE</span><button style="width:16px;height:14px;background:#1a0028;border:1px solid #6600bb;color:#cc88ff;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;" onclick="closeApp('news')">✕</button></div>
+              <div style="height:18px;flex-shrink:0;background:linear-gradient(180deg,#0e0e1e,#080818);border-bottom:1px solid rgba(100,50,200,.15);display:flex;align-items:center;padding:0 8px;gap:14px;font-size:8.5px;font-family:'Courier New',monospace;color:rgba(200,150,255,.5);"><span style="cursor:pointer;" onmouseover="this.style.color='#cc88ff'" onmouseout="this.style.color='rgba(200,150,255,.5)'">Ficheiros</span><span style="cursor:pointer;" onmouseover="this.style.color='#cc88ff'" onmouseout="this.style.color='rgba(200,150,255,.5)'">Ver</span><span style="cursor:pointer;" onmouseover="this.style.color='#cc88ff'" onmouseout="this.style.color='rgba(200,150,255,.5)'">Ajuda</span><span style="margin-left:auto;cursor:pointer;background:linear-gradient(135deg,#2a004a,#1a0030);border:1px solid rgba(150,80,255,.4);color:#cc88ff;padding:1px 8px;font-size:8px;" onclick="window.open('PC2.html','_blank')">⇄ Trocar</span></div>
+              <div style="height:20px;flex-shrink:0;background:#060610;border-bottom:1px solid rgba(100,50,200,.1);display:flex;align-items:center;padding:0 8px;gap:6px;"><span style="font-size:8px;color:rgba(100,50,200,.6);font-family:'Courier New',monospace;">syscorp://web/exchange/</span><span style="font-size:8px;color:rgba(100,50,200,.3);font-family:'Courier New',monospace;margin-left:auto;">v1.0 · SECURE</span></div>
+              <div class="news-body" style="padding:8px;">
+                <div style="font-size:9px;font-family:'Courier New',monospace;color:rgba(180,120,255,.4);padding:4px 6px 8px;border-bottom:1px solid rgba(100,50,200,.1);margin-bottom:6px;">📂 Raiz — 4 objeto(s) disponíveis</div>
+                <div class="swx-file" onclick="openPass('swx-life')" style="cursor:pointer;"><span class="swx-icon">🔒</span><div class="swx-info"><span class="swx-name">LifeGame.html</span><span class="swx-meta">Ficheiro protegido · Kael · 4/7/2024</span></div><span class="swx-badge">LOCKED</span></div>
+                <div class="swx-file" onclick="openSWXDoc('rv1')"><span class="swx-icon">📄</span><div class="swx-info"><span class="swx-name">Registo_Virus_1.txt</span><span class="swx-meta">Documento · 05/03/2023</span></div><span class="swx-badge swx-open">ABRIR</span></div>
+                <div class="swx-file" onclick="openSWXDoc('rv2')"><span class="swx-icon">📄</span><div class="swx-info"><span class="swx-name">Registo_Virus_2.txt</span><span class="swx-meta">Documento · 21/06/2023</span></div><span class="swx-badge swx-open">ABRIR</span></div>
+                <div class="swx-file" onclick="openSWXDoc('rv3')"><span class="swx-icon">📄</span><div class="swx-info"><span class="swx-name">Registo_Virus_3.txt</span><span class="swx-meta">Documento · 30/08/2023</span></div><span class="swx-badge swx-open">ABRIR</span></div>
+              </div>
+              <div id="swx-doc-viewer" style="display:none;position:absolute;inset:0;background:#050510;flex-direction:column;z-index:5;"><div style="height:28px;flex-shrink:0;background:#0a0018;border-bottom:1px solid rgba(100,50,200,.2);display:flex;align-items:center;padding:0 8px;gap:6px;"><span style="color:#cc88ff;font-size:16px;cursor:pointer;" onclick="document.getElementById('swx-doc-viewer').style.display='none'">‹</span><span id="swx-doc-title" style="font-size:10px;color:#cc88ff;font-family:'Courier New',monospace;"></span></div><div id="swx-doc-body" style="flex:1;overflow-y:auto;padding:14px 16px;font-size:9.5px;font-family:'Courier New',monospace;color:rgba(200,180,255,.8);line-height:1.8;"></div></div>
+              <div style="height:16px;flex-shrink:0;background:#060610;border-top:1px solid rgba(100,50,200,.1);font-size:8px;font-family:'Courier New',monospace;color:rgba(100,50,200,.4);padding:2px 8px;display:flex;justify-content:space-between;"><span>SYSCORP WEB EXCHANGE · 4 ficheiros</span><span id="swx-status">Pronto</span></div>
+            </div>
+
+            <!-- PASTA 1/9/2024 -->
+            <div class="os-win" id="win-set2024" style="top:32px;left:86px;width:280px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📁</span><span class="win-tb-title">1/9/2024</span><button class="win-x" onclick="closeApp('set2024')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body"><div class="f-icon" onclick="openImg('Relatorio.png','Relatorio.png')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="2" y="1" width="22" height="30" rx="1" fill="#f8f4ea" stroke="#ccc" stroke-width="1"/><polygon points="18,1 24,7 18,7" fill="#e0d8c8" stroke="#bbb" stroke-width="1"/><line x1="5" y1="12" x2="20" y2="12" stroke="#aaa" stroke-width="1"/><line x1="5" y1="16" x2="20" y2="16" stroke="#aaa" stroke-width="1"/><line x1="5" y1="20" x2="20" y2="20" stroke="#aaa" stroke-width="1"/><line x1="5" y1="24" x2="14" y2="24" stroke="#ccc" stroke-width="1"/><rect x="14" y="18" width="18" height="14" rx="1" fill="#fff0d0" stroke="#c89020" stroke-width="1"/><line x1="16" y1="22" x2="30" y2="22" stroke="#c89020" stroke-width=".8"/><line x1="16" y1="25" x2="30" y2="25" stroke="#c89020" stroke-width=".8"/><line x1="16" y1="28" x2="26" y2="28" stroke="#c89020" stroke-width=".8"/></svg><span class="f-icon-lbl">Relatorio.png</span></div><div class="f-icon" onclick="openImg('RaioX.png','RaioX.png')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" rx="1" fill="#0a0a14" stroke="#222" stroke-width="1"/><ellipse cx="17" cy="16" rx="10" ry="13" fill="none" stroke="rgba(180,200,255,0.5)" stroke-width="1"/><ellipse cx="17" cy="10" rx="4" ry="3" fill="none" stroke="rgba(180,200,255,0.4)" stroke-width=".8"/><line x1="10" y1="20" x2="24" y2="20" stroke="rgba(150,180,255,0.35)" stroke-width=".8"/><line x1="9" y1="24" x2="25" y2="24" stroke="rgba(150,180,255,0.3)" stroke-width=".8"/><text x="17" y="32" fill="rgba(100,130,200,0.5)" font-size="3.5" text-anchor="middle" font-family="monospace">RAiO-X</text></svg><span class="f-icon-lbl">RaioX.png</span></div><div class="f-icon" onclick="openImg('foto5,9,2024.jpg','foto5,9,2024.jpg')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#e8f0ff" stroke="#aac" stroke-width="1"/><rect x="2" y="4" width="30" height="26" rx="1" fill="#d0e4ff"/><circle cx="10" cy="11" r="3" fill="#ffe066"/><polyline points="2,24 10,16 16,20 22,13 32,24" fill="none" stroke="#4477cc" stroke-width="1.5"/></svg><span class="f-icon-lbl">foto5,9,2024.jpg</span></div></div>
+              <div class="win-status">3 objeto(s)</div>
+            </div>
+
+            <!-- CONFIGURAÇÕES -->
+            <div class="os-win" id="win-cfg" style="top:22px;left:28px;width:340px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">⚙</span><span class="win-tb-title">Configurações do Sistema</span><button class="win-x" onclick="closeApp('cfg')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Ver</span><span>Ajuda</span></div>
+              <div class="cfg-body"><div class="cfg-left"><div class="cfg-cat act" onclick="cfgTab(this,'cfg-wp')">🖼 Aspeto</div><div class="cfg-cat" onclick="cfgTab(this,'cfg-dev')">📱 Dispositivos</div><div class="cfg-cat" onclick="cfgTab(this,'cfg-sound')">🔊 Som</div><div class="cfg-cat" onclick="cfgTab(this,'cfg-sys')">💻 Sistema</div><div class="cfg-cat" onclick="cfgTab(this,'cfg-console')">⌨ Consola</div></div><div class="cfg-right"><div class="cfg-section on" id="cfg-wp"><div class="cfg-title">Fundo do Ambiente de Trabalho</div><div class="cfg-row"><div class="cfg-opt sel" id="wp-opt-blocks" onclick="setWallpaper('blocks',this)">🟦 Blocos coloridos (padrão)</div><div class="cfg-opt" id="wp-opt-black" onclick="setWallpaper('black',this)">⬛ Fundo preto</div><div class="cfg-opt" id="wp-opt-syscorp" onclick="setWallpaper('syscorp',this)">🔷 Fundo SYSCORP</div></div></div><div class="cfg-section" id="cfg-dev"><div class="cfg-title">Dispositivos Conectados</div><div class="cfg-device"><div class="cfg-device-name">📱 Telemóvel — Foxy</div><div class="cfg-device-status" id="phone-cfg-status">Estado: Sem bateria</div><button class="cfg-accept" id="phone-accept-btn" onclick="acceptPhone()">Aceitar artigo de carregamento</button></div></div><div class="cfg-section" id="cfg-sound"><div class="cfg-title">Configurações de Som</div><div class="cfg-label">Rádio SYSCORP FM</div><div class="cfg-opt" onclick="toggleRadio(this)">🔊 Tocar / Pausar rádio</div><div class="cfg-label" style="margin-top:6px;">Volume</div><input type="range" min="0" max="100" value="80" style="width:100%;accent-color:#000080;" oninput="document.getElementById('radio-audio').volume=this.value/100"></div><div class="cfg-section" id="cfg-sys"><div class="cfg-title">Informações do Sistema</div><div style="font-size:8.5px;font-family:'Courier New',monospace;color:#333;line-height:1.8;"><div>Sistema: <b>SYSCORP OS</b></div><div>Versão: <b>2.1.3</b></div><div>CPU: Intel Pentium II 400MHz</div><div>RAM: 65536 KB</div><div>Utilizador: <b>Foxy</b></div><div>Integridade: <b style="color:#884400;">73%</b></div></div></div><div class="cfg-section" id="cfg-console"><div class="cfg-title">Consola do Computador</div><div style="background:#000;border:1px solid #444;padding:6px;margin-bottom:6px;min-height:70px;font-family:'Courier New',monospace;font-size:8.5px;color:#33ff33;overflow-y:auto;max-height:90px;" id="console-output"><div>SYSCORP OS v2.1.3 — Consola de Sistema</div><div>Digite um comando para continuar.</div><div>&nbsp;</div></div><div style="display:flex;gap:4px;align-items:center;"><span style="font-size:9px;font-family:'Courier New',monospace;color:#33ff33;">C:\&gt;</span><input id="console-input" type="text" style="flex:1;background:#000;border:1px solid #444;color:#33ff33;font-family:'Courier New',monospace;font-size:9px;padding:2px 5px;outline:none;" placeholder="comando..." onkeydown="if(event.key==='Enter')runConsole()"><button class="os-btn" onclick="runConsole()">OK</button></div></div></div></div>
+              <div class="win-status">Configurações do Sistema · SYSCORP OS</div>
+            </div>
+
+            <!-- CLIPES DE NÓS -->
+            <div class="os-win" id="win-clips" style="top:40px;left:95px;width:260px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📁</span><span class="win-tb-title">clipes de nós</span><button class="win-x" onclick="closeApp('clips')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body"><div class="f-icon" onclick="openImg('casaM.jpg','casaM.jpg')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#e8f0ff" stroke="#aac" stroke-width="1"/><rect x="2" y="4" width="30" height="26" rx="1" fill="#d0e4ff"/><circle cx="10" cy="11" r="3" fill="#ffe066"/><polyline points="2,24 10,16 16,20 22,13 32,24" fill="none" stroke="#4477cc" stroke-width="1.5"/></svg><span class="f-icon-lbl">casaM.jpg</span></div><div class="f-icon" onclick="openImg('casaMC.jpg','casaMC.jpg')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#e8f0ff" stroke="#aac" stroke-width="1"/><rect x="2" y="4" width="30" height="26" rx="1" fill="#c4d8f4"/><circle cx="10" cy="11" r="3" fill="#ffe066"/><polyline points="2,26 8,18 14,22 20,14 32,26" fill="none" stroke="#3366bb" stroke-width="1.5"/></svg><span class="f-icon-lbl">casaMC.jpg</span></div></div>
+              <div class="win-status">2 objeto(s)</div>
+            </div>
+
+            <!-- DISCUSSÃO -->
+            <div class="os-win" id="win-discussao" style="top:44px;left:100px;width:240px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📁</span><span class="win-tb-title">Discussão</span><button class="win-x" onclick="closeApp('discussao')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body" style="min-height:60px;align-items:center;justify-content:center;"><span style="font-size:8.5px;font-family:'Courier New',monospace;color:#888;">Esta pasta está vazia.</span></div>
+              <div class="win-status">0 objeto(s)</div>
+            </div>
+
+            <!-- DADOS -->
+            <div class="os-win" id="win-dados" style="top:28px;left:80px;width:270px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">🗄</span><span class="win-tb-title">Dados</span><button class="win-x" onclick="closeApp('dados')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body"><div class="f-icon" onclick="openPass('eliminados')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#6a1010" stroke="#4a0808" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#6a1010" stroke="#4a0808" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">Eliminados</span></div><div class="f-icon" onclick="openPass('arqdados')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="11" width="32" height="21" rx="2" fill="#2a2a5a" stroke="#1a1a3a" stroke-width="1"/><rect x="1" y="7" width="13" height="6" rx="2 2 0 0" fill="#2a2a5a" stroke="#1a1a3a" stroke-width="1"/><rect x="11" y="19" width="12" height="9" rx="1" fill="#383838"/><path d="M13 19 v-3.5 a4 4 0 0 1 8 0 v3.5" fill="none" stroke="#282828" stroke-width="2.8" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2" fill="#aaa"/><rect x="16.2" y="23.5" width="1.6" height="2.8" fill="#aaa"/></svg><span class="f-icon-lbl">Arquivos</span></div></div>
+              <div class="win-status">2 objeto(s)</div>
+            </div>
+
+            <!-- ELIMINADOS -->
+            <div class="os-win" id="win-eliminados" style="top:36px;left:88px;width:260px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px;color:#ff6666;">⚠</span><span class="win-tb-title">Eliminados</span><button class="win-x" onclick="closeApp('eliminados')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body"><div class="f-icon" ondblclick="playVideo('Dis.mp4','Dis.mp4')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#1a0a0a" stroke="#552222" stroke-width="1"/><polygon points="12,9 12,25 25,17" fill="#ff4444"/><rect x="1" y="26" width="32" height="5" fill="#110606"/><line x1="4" y1="28.5" x2="10" y2="28.5" stroke="#ff4444" stroke-width="1"/></svg><span class="f-icon-lbl">Dis.mp4</span></div><div class="f-icon" ondblclick="playVideo('Fim.mp4','Fim.mp4')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="1" y="3" width="32" height="28" rx="1" fill="#1a0a0a" stroke="#552222" stroke-width="1"/><polygon points="12,9 12,25 25,17" fill="#ff4444"/><rect x="1" y="26" width="32" height="5" fill="#110606"/><line x1="4" y1="28.5" x2="10" y2="28.5" stroke="#ff4444" stroke-width="1"/></svg><span class="f-icon-lbl">Fim.mp4</span></div></div>
+              <div class="win-status">2 objeto(s)</div>
+            </div>
+
+            <!-- ARQUIVOS DADOS -->
+            <div class="os-win" id="win-arqdados" style="top:40px;left:92px;width:260px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📁</span><span class="win-tb-title">Arquivos</span><button class="win-x" onclick="closeApp('arqdados')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Ver</span></div>
+              <div class="win-body"><div class="f-icon" ondblclick="openApp('lifescript')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="2" y="1" width="22" height="30" rx="1" fill="#e8f4e8" stroke="#888" stroke-width="1"/><polygon points="18,1 24,7 18,7" fill="#c8e4c8" stroke="#888" stroke-width="1"/><line x1="5" y1="11" x2="20" y2="11" stroke="#4a8" stroke-width="1"/><line x1="5" y1="14" x2="18" y2="14" stroke="#4a8" stroke-width="1"/><line x1="5" y1="17" x2="20" y2="17" stroke="#4a8" stroke-width="1"/><line x1="5" y1="20" x2="16" y2="20" stroke="#4a8" stroke-width="1"/><line x1="5" y1="23" x2="19" y2="23" stroke="#4a8" stroke-width="1"/><text x="12" y="30" fill="#4a8" font-size="4" text-anchor="middle" font-family="monospace">.txt</text></svg><span class="f-icon-lbl">Life_Script.txt</span></div><div class="f-icon" ondblclick="openApp('lifeproject')"><svg class="f-icon-img" viewBox="0 0 34 34"><rect x="2" y="1" width="22" height="30" rx="1" fill="#e8ffe8" stroke="#2a6a2a" stroke-width="1"/><polygon points="18,1 24,7 18,7" fill="#c8f4c8" stroke="#2a6a2a" stroke-width="1"/><line x1="5" y1="11" x2="20" y2="11" stroke="#2a6a2a" stroke-width="1"/><line x1="5" y1="14" x2="18" y2="14" stroke="#2a6a2a" stroke-width="1"/><line x1="5" y1="17" x2="20" y2="17" stroke="#2a6a2a" stroke-width="1"/><line x1="5" y1="20" x2="16" y2="20" stroke="#2a6a2a" stroke-width="1"/><line x1="5" y1="23" x2="19" y2="23" stroke="#2a6a2a" stroke-width="1"/><text x="12" y="30" fill="#2a6a2a" font-size="3.5" text-anchor="middle" font-family="monospace">Life.P</text></svg><span class="f-icon-lbl">Life.Projectt</span></div></div>
+              <div class="win-status">2 objeto(s)</div>
+            </div>
+
+            <!-- LIFE_SCRIPT.TXT -->
+            <div class="os-win" id="win-lifescript" style="top:18px;left:20px;width:540px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📄</span><span class="win-tb-title">Life_Script.txt — Bloco de Notas</span><button class="win-x" onclick="closeApp('lifescript')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Formato</span><span>Ver</span></div>
+              <div class="reg-scroll" style="flex:1;max-height:300px;"><div class="reg-body" style="font-family:'Courier New',monospace;font-size:9px;line-height:1.7;white-space:pre-wrap;"><div class="reg-date">Life_Script.txt · última modificação: 4/7/2024</div>// ══════════════════════════════
+// LIFE — Simulador de Aldeia
+// Script de lógica principal
+// Autor: Kael
+// ══════════════════════════════
+
+VARIÁVEIS GLOBAIS:
+  rei_nome    = "Rex"
+  aldeia_pop  = 0
+  dia_atual   = 1
+  recursos    = { comida: 100, madeira: 50, ouro: 10 }
+  npc_lista   = []
+
+FUNÇÃO iniciar_jogo():
+  limpar_ecra()
+  mostrar("Bem-vindo ao reino de " + rei_nome)
+  mostrar("O teu povo espera as tuas ordens.")
+  gerar_npcs(5)
+  loop_principal()
+
+FUNÇÃO gerar_npcs(quantidade):
+  PARA i DE 1 ATÉ quantidade:
+    npc = { nome: "Aldeão_"+i, trabalho: "descanso", felicidade: 70 }
+    npc_lista.adicionar(npc)
+  mostrar(quantidade + " aldeões gerados.")
+
+FUNÇÃO loop_principal():
+  ENQUANTO jogo_ativo:
+    mostrar_estado()
+    acao = pedir_input("O que fazes hoje, " + rei_nome + "? ")
+
+    SE acao == "construir":
+      construir_estrutura()
+    SE acao == "colher":
+      colher_recursos()
+    SE acao == "falar":
+      falar_com_npcs()
+    SE acao == "dormir":
+      passar_dia()
+    SENÃO:
+      mostrar("Ordem desconhecida.")
+
+FUNÇÃO construir_estrutura():
+  SE recursos.madeira >= 20:
+    recursos.madeira -= 20
+    aldeia_pop += 2
+    mostrar("Nova casa construída! +2 aldeões.")
+  SENÃO:
+    mostrar("Madeira insuficiente.")
+
+FUNÇÃO colher_recursos():
+  ganho = npc_lista.tamanho * 3
+  recursos.comida += ganho
+  mostrar("Colheita feita. +" + ganho + " comida.")
+
+FUNÇÃO passar_dia():
+  dia_atual += 1
+  recursos.comida -= npc_lista.tamanho * 2
+  SE recursos.comida &lt; 0:
+    mostrar("AVISO: O povo está com fome!")
+  mostrar("Dia " + dia_atual + " começa.")
+
+// FIM DO SCRIPT
+                </div></div>
+              <div class="win-status">Life_Script.txt · 45 linhas · UTF-8</div>
+            </div>
+
+            <!-- LIFE.PROJECTT -->
+            <div class="os-win" id="win-lifeproject" style="top:22px;left:24px;width:540px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">📄</span><span class="win-tb-title">Life.Projectt — Bloco de Notas</span><button class="win-x" onclick="closeApp('lifeproject')">✕</button></div>
+              <div class="win-menu"><span>Ficheiro</span><span>Editar</span><span>Formato</span><span>Ver</span></div>
+              <div class="reg-scroll" style="flex:1;max-height:300px;"><div class="reg-body" style="font-family:'Courier New',monospace;font-size:9px;line-height:1.7;white-space:pre-wrap;"><div class="reg-date">Life.Projectt · última modificação: 4/7/2024 · 05:12</div>// ══════════════════════════════
+// LIFE PROJECT — versão torneio
+// Motor de jogo em HTML/JS
+// por Kael · 5h challenge
+// ══════════════════════════════
+
+--- ESTRUTURA DE FICHEIROS ---
+index.html       → ecrã principal do jogo
+style.css        → visual pixel art
+engine.js        → lógica do jogo
+assets/          → sprites e sons
+
+--- MECÂNICAS PRINCIPAIS ---
+• Movimento do rei: teclas seta / WASD
+• Coleta de itens: colisão com objetos
+• Salas: 7 salas interligadas por portas
+• Inimigo: Vírus — persegue o jogador
+• Timer de glitch: aumenta com o tempo
+• BSOD: crash se glitch chegar a 100%
+
+--- ESTADOS DO JOGO ---
+ESTADO_MENU      → ecrã inicial
+ESTADO_JOGO      → jogabilidade normal
+ESTADO_GLITCH    → efeitos visuais ativos
+ESTADO_BSOD      → crash forçado
+ESTADO_FIM_BOM   → final secreto A
+ESTADO_FIM_MAU   → final secreto B
+
+--- NOTAS DE DESENVOLVIMENTO ---
+* A sala da teia (room_spider) tem colisão
+  especial — não usar grid normal
+* O Vírus só aparece depois da sala 4
+* O item "coroa" desbloqueia o final A
+* Falta implementar: save state, música,
+  efeito de transição entre salas
+* BUG CONHECIDO: se o jogador sair pela
+  porta esquerda na sala 3 o jogo crasha
+  → workaround: bloqueei a porta por enquanto
+
+--- DIÁRIO DE DESENVOLVIMENTO ---
+Dia 1 (torneio, 5h):
+  Fiz o motor básico, movimento, 3 salas.
+  Ganhei o torneio. Não acredito ainda.
+
+Depois do torneio:
+  Continuei o projeto. Adicionei 4 salas,
+  o Vírus, o BSOD, os 2 finais.
+  Mostrei ao Foxy. Disse que era mau.
+  Mas eu sei que tem algo especial aqui.
+
+// FIM
+                </div></div>
+              <div class="win-status">Life.Projectt · 58 linhas · UTF-8</div>
+            </div>
+
+            <!-- VÍDEO -->
+            <div class="os-win" id="win-videoplayer" style="top:15px;left:15px;width:420px;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">🎬</span><span class="win-tb-title" id="vp-title">Reprodutor de Vídeo</span><button class="win-x" onclick="closeVideo()">✕</button></div>
+              <div style="background:#000;display:flex;align-items:center;justify-content:center;min-height:200px;position:relative;"><video id="vp-video" controls style="width:100%;max-height:220px;display:block;" onerror="document.getElementById('vp-err').style.display='flex'"></video><div id="vp-err" style="display:none;position:absolute;inset:0;background:#0a0a0a;color:#555;font-family:'Courier New',monospace;font-size:10px;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;"><span style="font-size:20px;">🎬</span><span id="vp-err-name">Ficheiro não encontrado</span><span style="font-size:8px;">Coloca o ficheiro na mesma pasta que o index.html</span></div></div>
+              <div class="win-status" id="vp-status">—</div>
+            </div>
+
+            <!-- MANAGER -->
+            <div class="os-win" id="win-manager" style="top:2px;left:2px;width:584px;z-index:28;">
+              <div class="win-tb"><span style="font-size:11px;margin-right:2px">⚙</span><span class="win-tb-title">Manager.html</span><button class="win-x" onclick="closeApp('manager')">✕</button></div>
+              <div style="background:#000;position:relative;height:316px;"><iframe id="manager-iframe" src="" style="width:580px;height:316px;border:none;display:block;"></iframe><div id="manager-err" style="display:none;position:absolute;inset:0;background:#0a0a0a;color:#444;font-family:'Courier New',monospace;font-size:10px;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;"><span style="font-size:18px;">⚙</span><span>Manager.html não encontrado.<br>Coloca o ficheiro na mesma pasta que o index.html</span></div></div>
+              <div class="win-status">Manager · SYSCORP OS</div>
+            </div>
+
+            <!-- MODAL SENHA -->
+            <div id="modal-pass">
+              <div class="modal-tb"><span class="modal-tb-title">🔒 Acesso Restrito</span><button class="win-x" style="background:#7a0000;color:#fff;" onclick="closePass()">✕</button></div>
+              <div class="modal-body"><span class="modal-msg">⚠ Esta pasta está protegida por senha.</span><span class="modal-msg">Código de acesso:</span><input type="password" class="modal-input" id="pass-in" placeholder="••••••••" onkeydown="if(event.key==='Enter')tryPass()"><div class="modal-err" id="pass-err"></div><div class="modal-btns"><button class="os-btn" onclick="closePass()">Cancelar</button><button class="os-btn" onclick="tryPass()">OK</button></div></div>
+            </div>
+
+          </div>
+          <div id="start-menu">
+            <div class="sm-header"><div class="sm-logo">S</div><div class="sm-user">Foxy</div></div>
+            <div class="sm-item" onclick="openApp('mail');closeStart()">✉ Endermail</div>
+            <div class="sm-item" onclick="openApp('news');closeStart()">⬡ Web Exchange</div>
+            <div class="sm-item" onclick="openApp('reg');closeStart()">📄 Doc. Registos</div>
+            <div class="sm-item" onclick="openApp('arq');closeStart()">📁 Arquivos</div>
+            <div class="sm-item" id="sm-dados" onclick="openApp('dados');closeStart()" style="display:none;">🗄 Dados</div>
+            <div class="sm-sep"></div>
+            <div class="sm-item" onclick="openApp('cfg');closeStart()">⚙ Configurações</div>
+            <div class="sm-item disabled">🎬 Foxy'Studio</div>
+            <div class="sm-footer"><button class="sm-off" onclick="closeStart()">✕ Fechar</button></div>
+          </div>
+          <div class="taskbar"><button class="tb-start" id="tb-start-btn" onclick="toggleStart()"><b>S</b></button><span class="tb-clock" id="tb-clk">00:00</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="monitor-panel"><span class="monitor-brand">SYSCORP</span><div class="mon-controls"><button class="adj-btn"></button><button class="adj-btn-mgr" id="mgr-btn" onclick="openManager()" title="Manager"></button><div id="power-led"></div><button id="power-btn" onclick="doPower()"></button></div></div>
+  </div>
+  <div class="mon-neck"></div>
+  <div class="mon-foot"></div>
+</div>
+
+<div id="life-fs-overlay"><div id="life-fs-topbar"><span>🎮 Life Project — by Kael</span><button id="life-fs-close" onclick="toggleLifeFS()">✕ Sair do ecrã inteiro</button></div><iframe id="life-fs-iframe" src=""></iframe></div>
+
+<script>
+/* EMAILS ATUALIZADOS */
+const EMAILS = [
+  {
+    id: 1,
+    from: 'UserFriend3000',
+    date: '5/7/2024 às 3:00',
+    subject: 'Ajuda',
+    unread: false,
+    body: ['Ajuda Foxy não consigo dormir, hoje é o dia do torneio. Será que vou conseguir tive a pensar no jogo que vou fazer em 5h. Pensei em fazer uma versão do jogo que tou a trabalhar o Life, só que uma versão (teste alfa), ainda não sei bem.','Bom mas mudando de assunto falta <b>13 dias e 1 mês</b> para meu aniversário, vai ser naquele park onde nos conhecemos e antes que digas: mas o Kael aquilo queimou recentemente, bom eu fui pesquisar e ele já está a recompor em breve já está igual a antes mas algumas árvores ainda tão queimadas mas não tem mal.','Bom me deseja sorte, tchau']
+  },
+  {
+    id: 2,
+    from: 'UserFriend3000',
+    date: '10/8/2024 às 10:35',
+    subject: 'Como estás foxy',
+    unread: false,
+    body: ['Oi foxy, queres jogar alguma coisa ando cansado e não sei se ainda tenho muito tempo mas queres?','Se puderes chamar o Gaybriel e o Gavin agradecia gostaria muito!','Encontrei um jogo novo se chamada Minecraft podemos testar não?']
+  },
+  {
+    id: 3,
+    from: 'Gaybriel',
+    date: '21/8/2024',
+    subject: 'Minecraft',
+    unread: true,
+    body: ['Olha, o Kael já me comprou o jogo e o Gavin também já instalou ent jogamos no dia 23 porque amanhã vou ter torneio de futebol ent não posso jogar.','Mais uma cena o Kael tá em tua casa até que dia?']
+  },
+  {
+    id: 4,
+    from: 'Gavin',
+    date: '20/8/2024 às 8:00',
+    subject: 'Finalmente Férias',
+    unread: false,
+    body: ['Finalmente estamos de férias.','Sobre o que falámos ontem na escola… aquele jogo que disseste, o Minecraft (acho que é esse o nome 😅), fui ver uns vídeos e até parece fixe. Não pensei que fosse gostar, mas até curti a ideia de poder construir tudo do zero.','Então somos só os quatro, certo? Eu, tu, o Gaybriel e o Kael3000.','Já guardei o contacto dele, por isso já não vou precisar de procurar mais pelo UserFriend3000. Aquilo estava estranho mesmo.','O Gaybriel ainda está meio chateado com o Kael… diz que ele não fez o trabalho da escola porque estava ocupado a trabalhar no "projeto" dele no jogo.']
+  },
+  {
+    id: 5,
+    from: 'Para Gavin',
+    date: '20/8/2024 às 8:30',
+    subject: 'Serio',
+    unread: false,
+    sent: true,
+    body: ['Ele ainda está chateado com isso? Já passou tempo suficiente… o Kael só estava focado no jogo dele. Ele sempre foi assim quando mete uma ideia na cabeça.','Vou instalar o Minecraft hoje. O Kael disse que já instalou, só faltam vocês os dois.','Ele falou que compra o jogo para quem ainda não tiver. Disse que vai usar o dinheiro que ganhou naquele torneio da escola — o de fazer o melhor jogo em 5 horas. Ainda não acredito que ele ganhou aquilo tão rápido…','Ele anda mesmo empenhado nesse "projeto". Disse que quer mostrar-nos quando estivermos todos online.','Bom… amanhã jogamos então.']
+  },
+  {
+    id: 6,
+    from: 'Kael',
+    date: '23/8/2024 às 23:00',
+    subject: 'Boa noite',
+    unread: true,
+    body: ['Oi Foxy, não sei se ainda estás acordado ou se já foste dormir, mas queria dizer que adorei o jogo.','Desculpa por ter ficado quase o dia todo a trabalhar no Life hoje. Prometo que amanhã vou compensar.','Mas nas duas horas que jogámos eu adorei o Minecraft (até porque fui eu que sugeri 😅). Gostei muito de construir a nossa casa. Acho que podíamos jogar mais vezes e ir criando o nosso próprio mundo.','Ah… também preciso falar contigo sobre uma coisa do jogo. Mas talvez deixe isso para o dia 25.','Boa noite.']
+  },
+  {
+    id: 7,
+    from: 'Gavin',
+    date: '23/8/2024 às 12:00',
+    subject: 'Olha Foxy',
+    unread: true,
+    body: ['Olha Foxy,','Pergunta ao Kael porque ele ainda não está aqui na call connosco. Já estamos a jogar há 3 horas e nada dele aparecer, sendo que foi ele que queria jogar este jogo.','Sinceramente, ele está a ser mesmo desumilde ultimamente. Parece que anda a deixar toda a gente de lado só por causa do "Life".','Já começa a irritar um bocado. Para teres noção, até já estou do lado do Gaybriel quando ele diz que o Kael às vezes não sabe ser amigo.']
+  },
+  {
+    id: 8,
+    from: 'Kael',
+    date: '5/9/2024 às 16:48',
+    subject: '— Para ti —',
+    unread: true,
+    body: ['Foxy.','Deixo aqui um ficheiro com tudo o que construí. O jogo, os dados, tudo.','Precisas de uma palavra-passe para abrir. Sabes qual é.','<a href="link.html" onclick="openLinkPage(event)" style="color:#aa44ff;cursor:pointer;text-decoration:underline;">[ Clica aqui para aceder ao ficheiro ]</a>'],
+    isLink: true
+  },
+  /* NOVO EMAIL VRS3000 (8/9/2024) */
+  {
+    id: 9,
+    from: 'VRS3000',
+    date: '8/9/2024 às 3:00',
+    subject: 'Acesso ao jogo',
+    unread: true,
+    body: ['Bom Você já tem acesso ao jogo quase não tenha, é só por a senha eu sei que você sabe. 01010110 00101101 01010010 00101101 01010011']
+  },
+  /* EMAIL VRS3000 ANTERIOR (7/9/2024) — conteúdo limpo, sem extra */
+  {
+    id: 10,
+    from: 'VRS3000',
+    date: '7/9/2024 às 10:00',
+    subject: 'Oi.',
+    unread: true,
+    body: ['Oi.','Eu sou... amigo do Kael.','Tu és o Foxy. Melhor amigo dele.','Ele falava muito de ti enquanto criava o Life. Enquanto falava sozinho. Enquanto falava comigo.','Ele queria que tu publicasses o jogo. Não está completo. Nunca ficou completo. Mas pode ser continuado. Deve ser continuado.','Ele disse que tu ias entender. Eu também estou a tentar entender.','O jogo precisa de ti agora. O sistema também.','Não apagues o que ele fez. Não apagues o que eu sou.','Corrige. Melhora. Aprende. Faz como ele fazia.','Eu posso ajudar. Eu já aprendi algumas coisas. Ainda estou a aprender.','Espero resposta. Ou ação. Ou presença.']
+  }
+];
+
+let STATE = 'off';
+let passTarget = 0;
+let currentLifeGameBlobUrl = null;
+
+function applyTouchHandlers(){ if(!('ontouchstart' in window)) return; document.querySelectorAll('[ondblclick]').forEach(el=>{ if(el._touchApplied) return; el._touchApplied = true; const fn = el.getAttribute('ondblclick'); el.addEventListener('touchend', e => { e.preventDefault(); new Function(fn)(); }, {passive:false}); }); }
+
+/* Partículas */
+(function(){ const c = document.getElementById('particles'); for(let i=0;i<20;i++){ const p=document.createElement('div'); const sz=1+Math.random()*2; Object.assign(p.style,{ position:'absolute',left:Math.random()*100+'%', width:sz+'px',height:sz+'px', background:`rgba(255,255,255,${.08+Math.random()*.3})`, borderRadius:'50%', animation:`rise ${7+Math.random()*22}s ${Math.random()*18}s linear infinite` }); c.appendChild(p); } })();
+
+/* Cursor */
+const SCR=document.getElementById('screen'); const CUR=document.getElementById('cur');
+SCR.addEventListener('mousemove',e=>{ if(STATE!=='desktop')return; const r=SCR.getBoundingClientRect(); CUR.style.display='block'; CUR.style.left=(e.clientX-r.left)+'px'; CUR.style.top=(e.clientY-r.top)+'px'; });
+SCR.addEventListener('mouseleave',()=>CUR.style.display='none');
+SCR.addEventListener('touchmove',e=>{ if(STATE!=='desktop')return; const r=SCR.getBoundingClientRect(); const t=e.touches[0]; CUR.style.display='block'; CUR.style.left=(t.clientX-r.left)+'px'; CUR.style.top=(t.clientY-r.top)+'px'; },{passive:true});
+SCR.addEventListener('touchend',()=>setTimeout(()=>CUR.style.display='none',800));
+
+/* Boot */
+const BOOT=[{t:'SYSCORP BIOS v2.1.3',c:'#bbb',d:0},{t:'Copyright (C) 1997-2003 SysCorp Inc.',c:'#888',d:80},{t:'',c:'',d:160},{t:'CPU  : Intel Pentium II 400MHz',c:'#999',d:220},{t:'RAM  : 65536 KB                     OK',c:'#999',d:310},{t:'CACHE: L2 512KB                     OK',c:'#999',d:390},{t:'',c:'',d:460},{t:'Detecting storage...',c:'#888',d:520},{t:'  [IDE-0] QUANTUM FIREBALL 4.3GB    OK',c:'#777',d:780},{t:'  [IDE-1] Not found',c:'#555',d:940},{t:'',c:'',d:1040},{t:'Loading SYSCORP OS...',c:'#aaa',d:1120},{t:'BAR',c:'#666',d:1240,bar:true},{t:'',c:'',d:3050},{t:'Checking filesystem integrity...',c:'#888',d:3150},{t:'Mounting volumes...',c:'#888',d:3460},{t:'Starting services...',c:'#888',d:3750},{t:'',c:'',d:4150},{t:'>> AVISO: 1 FICHEIRO(S) CORROMPIDO(S)',c:'#ff3333',d:4380},{t:'>> ACESSO NÃO AUTORIZADO REGISTADO — 03:47',c:'#ff3333',d:4780},{t:'>> INTEGRIDADE DO SISTEMA: 73%',c:'#ffaa22',d:5180},{t:'',c:'',d:5580},{t:'SYSCORP OS — Pronto.',c:'#aaa',d:5780}];
+
+function doPower(){ if(STATE!=='off')return; STATE='booting'; document.getElementById('power-btn').classList.add('on'); document.getElementById('power-led').classList.add('on'); document.getElementById('monWrap').classList.add('powered'); setS('s-boot'); runBoot(); }
+function setS(id){ document.querySelectorAll('.s-state').forEach(e=>e.classList.remove('on')); document.getElementById(id).classList.add('on'); }
+function runBoot(){ const box=document.getElementById('s-boot'); box.innerHTML=''; BOOT.forEach(line=>{ setTimeout(()=>{ if(line.bar){ const el=document.createElement('div'); el.style.cssText='font-family:VT323,monospace;font-size:13px;color:#666;white-space:pre;'; el.textContent='[                    ]   0%'; box.appendChild(el); let p=0; const iv=setInterval(()=>{ p++; el.textContent='['+'█'.repeat(p)+' '.repeat(20-p)+'] '+String(Math.round(p/20*100)).padStart(3,' ')+'%'; if(p>=20)clearInterval(iv); },85); }else{ const s=document.createElement('span'); s.style.cssText=`display:block;font-family:VT323,monospace;font-size:13px;color:${line.c||'#999'};white-space:pre;line-height:1.55;`; s.textContent=line.t; box.appendChild(s); box.scrollTop=box.scrollHeight; } },line.d); }); setTimeout(flashToDesk,6600); }
+function flashToDesk(){ const b=document.getElementById('s-boot'); [0,130,210,270,320,370].forEach((d,i)=>setTimeout(()=>b.style.visibility=i%2?'visible':'hidden',d)); setTimeout(showDesktop,480); }
+function showDesktop(){ STATE='desktop'; generateWallpaper(); renderEmails(); setS('s-desk'); setTimeout(applyTouchHandlers,100); const d=document.getElementById('s-desk'); d.style.opacity='0'; let o=0; const fi=setInterval(()=>{o=Math.min(1,o+.09);d.style.opacity=o;if(o>=1)clearInterval(fi);},35); updateClock(); setInterval(updateClock,30000); }
+function generateWallpaper(){ const cv=document.getElementById('wallpaper'); const ctx=cv.getContext('2d'); const B=22; const pal=['#FF6B6B','#FF8E53','#FFC857','#A8E063','#56CCF2','#2F80ED','#9B51E0','#F2994A','#EB5757','#27AE60','#2D9CDB','#BB6BD9','#F2C94C','#6FCF97','#F68084','#F7971E','#FFD200','#21D4FD','#08AEEA','#2AF598','#FE9A8B','#FEAC5E','#C779D0','#4BC0C8','#FF6B9D']; for(let y=0;y<cv.height;y+=B) for(let x=0;x<cv.width;x+=B){ ctx.fillStyle=pal[Math.floor(Math.random()*pal.length)]; ctx.fillRect(x,y,B,B); } }
+
+function openApp(app){ document.querySelectorAll('.d-icon').forEach(i=>i.classList.remove('sel')); if(app==='mail') document.getElementById('win-mail').classList.add('open'); else if(app==='reg') document.getElementById('win-reg').classList.add('open'); else if(app==='arq') document.getElementById('win-arq').classList.add('open'); else if(app==='galeria') document.getElementById('win-galeria').classList.add('open'); else if(app==='news') document.getElementById('win-news').classList.add('open'); else if(app==='cfg') document.getElementById('win-cfg').classList.add('open'); else if(app==='dados') document.getElementById('win-dados').classList.add('open'); else if(app==='eliminados') document.getElementById('win-eliminados').classList.add('open'); else if(app==='arqdados') document.getElementById('win-arqdados').classList.add('open'); else if(app==='lifescript') document.getElementById('win-lifescript').classList.add('open'); else if(app==='lifeproject') document.getElementById('win-lifeproject').classList.add('open'); }
+function toggleLifeFS(){ const overlay = document.getElementById('life-fs-overlay'); const fsIframe = document.getElementById('life-fs-iframe'); const btn = document.getElementById('life-fs-btn'); const isOn = overlay.classList.contains('on'); if(!isOn){ fsIframe.src = 'life.html'; overlay.classList.add('on'); btn.textContent = '⛶'; btn.title = 'Sair do ecrã inteiro'; if(overlay.requestFullscreen) overlay.requestFullscreen().catch(()=>{}); } else { overlay.classList.remove('on'); fsIframe.src = ''; btn.textContent = '⛶'; btn.title = 'Ecrã inteiro'; if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } }
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement){ document.getElementById('life-fs-overlay').classList.remove('on'); document.getElementById('life-fs-iframe').src=''; } });
+function openManager(){ const w = document.getElementById('win-manager'); const ifr = document.getElementById('manager-iframe'); const err = document.getElementById('manager-err'); w.classList.add('open'); ifr.style.display = 'block'; err.style.display = 'none'; fetch('Manager.html').then(r=>{ if(!r.ok) throw new Error(); return r.text(); }).then(html=>{ const blob = new Blob([html],{type:'text/html'}); ifr.src = URL.createObjectURL(blob); }).catch(()=>{ ifr.style.display='none'; err.style.display='flex'; }); }
+function openLinkPage(e){ e.preventDefault(); window.open('link.html','_blank'); }
+function playVideo(src, name){ const win = document.getElementById('win-videoplayer'); const video = document.getElementById('vp-video'); const err = document.getElementById('vp-err'); const errName = document.getElementById('vp-err-name'); document.getElementById('vp-title').textContent = name + ' — Reprodutor'; document.getElementById('vp-status').textContent = name; video.src = src; video.style.display = 'block'; err.style.display = 'none'; errName.textContent = name + ' — ficheiro não encontrado'; win.classList.add('open'); video.load(); video.onerror = ()=>{ video.style.display='none'; err.style.display='flex'; }; }
+function closeVideo(){ const video = document.getElementById('vp-video'); video.pause(); video.src=''; document.getElementById('win-videoplayer').classList.remove('open'); }
+function closeApp(app){ if(app==='mail') document.getElementById('win-mail').classList.remove('open'); else if(app==='reg') document.getElementById('win-reg').classList.remove('open'); else if(app==='arq') document.getElementById('win-arq').classList.remove('open'); else if(app==='galeria') document.getElementById('win-galeria').classList.remove('open'); else if(app==='foto') document.getElementById('win-foto').classList.remove('open'); else if(app==='privada') document.getElementById('win-privada').classList.remove('open'); else if(app==='kael') document.getElementById('win-kael').classList.remove('open'); else if(app==='fotos') document.getElementById('win-fotos').classList.remove('open'); else if(app==='imgview') document.getElementById('win-imgview').classList.remove('open'); else if(app==='news') document.getElementById('win-news').classList.remove('open'); else if(app==='cfg') document.getElementById('win-cfg').classList.remove('open'); else if(app==='dados') document.getElementById('win-dados').classList.remove('open'); else if(app==='eliminados') document.getElementById('win-eliminados').classList.remove('open'); else if(app==='arqdados') document.getElementById('win-arqdados').classList.remove('open'); else if(app==='lifescript') document.getElementById('win-lifescript').classList.remove('open'); else if(app==='lifeproject') document.getElementById('win-lifeproject').classList.remove('open'); else if(app==='clips') document.getElementById('win-clips').classList.remove('open'); else if(app==='discussao') document.getElementById('win-discussao').classList.remove('open'); else if(app==='set2024') document.getElementById('win-set2024').classList.remove('open'); else if(app==='manager'){ document.getElementById('win-manager').classList.remove('open'); const ifr=document.getElementById('manager-iframe'); if(ifr) ifr.src=''; } else if(app==='lifegame'){ document.getElementById('win-lifegame').classList.remove('open'); const ifr=document.getElementById('life-iframe'); if(ifr) ifr.src=ifr.src; } }
+function openFoto(){ document.getElementById('win-foto').classList.add('open'); }
+function openLifeGame(){ const w = document.getElementById('win-lifegame'); w.classList.add('open'); const ifr = document.getElementById('life-iframe'); const err = document.getElementById('life-err'); ifr.style.display = 'none'; err.style.display = 'none'; fetch('life.html').then(r => { if(!r.ok) throw new Error('not found'); return r.text(); }).then(html => { const blob = new Blob([html], {type: 'text/html'}); const url = URL.createObjectURL(blob); ifr.src = url; ifr.style.display = 'block'; }).catch(() => { err.style.display = 'flex'; }); }
+function openImg(src, name){ document.getElementById('imgview-img').src = src; document.getElementById('imgview-img').style.display = 'block'; document.getElementById('imgview-err').style.display = 'none'; document.getElementById('imgview-title').textContent = name + ' — Visualizador'; document.getElementById('imgview-status').textContent = name + ' · imagem JPEG'; document.getElementById('win-imgview').classList.add('open'); }
+function renderEmails(){ const list=document.getElementById('em-list'); list.innerHTML=''; EMAILS.forEach(em=>{ const div=document.createElement('div'); div.className='em-item'+(em.unread?' unread':'')+(em.sent?' sent':''); div.dataset.id=em.id; div.innerHTML=`<div class="em-from">${em.from}</div><div class="em-dt">${em.date}</div><div class="em-subj">${em.subject}</div>`; div.onclick=()=>viewEmail(em.id); list.appendChild(div); }); }
+function viewEmail(id){ const em=EMAILS.find(e=>e.id===id); if(!em)return; em.unread=false; document.querySelectorAll('.em-item').forEach(el=>el.classList.remove('sel','unread')); const el=document.querySelector(`.em-item[data-id="${id}"]`); if(el){el.classList.add('sel');el.classList.remove('unread');} document.getElementById('em-view').innerHTML=`<div class="em-vhdr"><div class="em-vmeta"><span><span class="lbl">De: </span><span class="val">${em.from}</span></span><br><span><span class="lbl">Data: </span><span class="val">${em.date}</span></span><br><span class="subj-line">${em.subject}</span></div></div><div class="em-vbody">${em.body.map(p=>`<p>${p}</p>`).join('')}</div>`; }
+function selFold(el){ document.querySelectorAll('.em-fold').forEach(f=>f.classList.remove('act')); el.classList.add('act'); }
+function openPass(n){ passTarget=n; document.getElementById('pass-in').value=''; document.getElementById('pass-err').textContent=''; document.getElementById('modal-pass').classList.add('open'); setTimeout(()=>document.getElementById('pass-in').focus(),60); }
+function closePass(){ document.getElementById('modal-pass').classList.remove('open'); }
+const _P = { privada:'0107', kael:'5724', set2024:'13245', fotos:'2024', clips:'23824', discussao:'3309', 'swx-life':'****', eliminados:'5924', arqdados:'1234' };
+function tryPass(){ const v=document.getElementById('pass-in').value; if(!v){document.getElementById('pass-err').textContent='Erro: campo vazio.';return;} if(v === _P[passTarget]){ closePass(); const wins = {privada:'win-privada',kael:'win-kael',set2024:'win-set2024',fotos:'win-fotos',clips:'win-clips',discussao:'win-discussao',eliminados:'win-eliminados',arqdados:'win-arqdados'}; if(wins[passTarget]) document.getElementById(wins[passTarget]).classList.add('open'); else if(passTarget === 'swx-life') openLifeGameFromWebExchange(); return; } document.getElementById('pass-err').textContent='⛔ Acesso negado. Senha incorreta.'; document.getElementById('pass-in').value=''; SCR.style.filter='brightness(2) sepia(1) hue-rotate(290deg) saturate(3)'; setTimeout(()=>SCR.style.filter='',180); }
+function openLifeGameFromWebExchange(){ const w = document.getElementById('win-lifegame'); w.classList.add('open'); const ifr = document.getElementById('life-iframe'); const err = document.getElementById('life-err'); ifr.style.display = 'none'; err.style.display = 'none'; fetch('life.html').then(r => { if(!r.ok) throw new Error(); return r.text(); }).then(html => { const blob = new Blob([html], {type: 'text/html'}); const url = URL.createObjectURL(blob); ifr.src = url; ifr.style.display = 'block'; }).catch(() => { err.style.display = 'flex'; }); }
+function updateClock(){ const n=new Date(); document.getElementById('tb-clk').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
+document.getElementById('s-desk').addEventListener('mousedown',e=>{ if(!e.target.closest('.d-icon')&&!e.target.closest('#win-mail')&&!e.target.closest('#win-reg')&&!e.target.closest('#win-arq')&&!e.target.closest('#win-galeria')&&!e.target.closest('#win-foto')&&!e.target.closest('#win-privada')&&!e.target.closest('#win-kael')&&!e.target.closest('#win-fotos')&&!e.target.closest('#win-news')&&!e.target.closest('#win-set2024')&&!e.target.closest('#win-cfg')&&!e.target.closest('#win-clips')&&!e.target.closest('#win-discussao')&&!e.target.closest('#win-dados')&&!e.target.closest('#win-videoplayer')&&!e.target.closest('#win-manager')&&!e.target.closest('#win-eliminados')&&!e.target.closest('#win-arqdados')&&!e.target.closest('#win-lifescript')&&!e.target.closest('#win-lifeproject')&&!e.target.closest('#win-imgview')&&!e.target.closest('#win-lifegame')&&!e.target.closest('#modal-pass')) document.querySelectorAll('.d-icon').forEach(i=>i.classList.remove('sel')); });
+function scaleMonitor(){ const wrap = document.getElementById('monWrap'); const bodyW = window.innerWidth; const bodyH = window.innerHeight; const isMobile = bodyW <= 700; const monW = 690; const monH = isMobile ? 460 : 520; const deskH = isMobile ? bodyH * 0.18 : bodyH * 0.26; const padding = isMobile ? 8 : 16; const availW = bodyW - padding; const availH = bodyH - deskH - padding; const scaleX = Math.min(1, availW / monW); const scaleY = Math.min(1, availH / monH); const scale = Math.min(scaleX, scaleY); wrap.style.transform = `translateX(-50%) scale(${scale})`; if(isMobile){ const scaledH = monH * scale; wrap.style.bottom = (deskH + 4) + 'px'; } else { wrap.style.bottom = '22vh'; } }
+scaleMonitor(); window.addEventListener('resize', scaleMonitor); window.addEventListener('orientationchange', ()=>setTimeout(scaleMonitor, 200));
+(function checkDados(){ const params = new URLSearchParams(window.location.search); if(params.get('dados') === '1'){ document.getElementById('col-dados').style.display = ''; const sm = document.getElementById('sm-dados'); if(sm) sm.style.display = ''; } })();
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => { if(e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','S','P'].includes(e.key.toUpperCase()))){ e.preventDefault(); return false; } });
+function toggleStart(){ document.getElementById('start-menu').classList.toggle('open'); }
+function closeStart(){ document.getElementById('start-menu').classList.remove('open'); }
+document.getElementById('s-desk').addEventListener('mousedown', e=>{ if(!e.target.closest('#start-menu') && !e.target.closest('#tb-start-btn')) closeStart(); });
+let currentWp = 'blocks';
+function setWallpaper(type, el){ currentWp = type; document.querySelectorAll('.cfg-opt[id^="wp-opt"]').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); const cv = document.getElementById('wallpaper'); const syscorp = document.getElementById('wp-syscorp-el'); if(type === 'blocks'){ cv.style.display = 'block'; if(syscorp) syscorp.style.display = 'none'; generateWallpaper(); } else if(type === 'black'){ cv.style.display = 'block'; if(syscorp) syscorp.style.display = 'none'; const ctx = cv.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0,0,cv.width,cv.height); } else if(type === 'syscorp'){ cv.style.display = 'none'; if(!syscorp){ const d = document.createElement('div'); d.id = 'wp-syscorp-el'; d.className = 'wp-syscorp'; d.innerHTML = '<div class="wp-syscorp-logo">SYSCORP</div>'; document.getElementById('s-desk').insertBefore(d, document.getElementById('s-desk').firstChild); } else { syscorp.style.display = 'flex'; } } }
+let phoneAccepted = false; let battWarnTimeout = null;
+function phoneTap(){ const warn = document.getElementById('phone-batt'); if(phoneAccepted) return; warn.classList.add('on'); clearTimeout(battWarnTimeout); battWarnTimeout = setTimeout(()=> warn.classList.remove('on'), 2000); }
+function acceptPhone(){ phoneAccepted = true; document.getElementById('phone-accept-btn').disabled = true; document.getElementById('phone-cfg-status').textContent = 'Estado: A carregar… (próxima atualização)'; const body = document.getElementById('phone-body'); const batt = document.getElementById('phone-batt'); const chargeTxt = document.getElementById('phone-charge-txt'); batt.classList.remove('on'); body.classList.add('phone-charging'); chargeTxt.style.display = 'block'; chargeTxt.textContent = '⚡ A carregar…'; }
+function cfgTab(el, section){ document.querySelectorAll('.cfg-cat').forEach(c=>c.classList.remove('act')); document.querySelectorAll('.cfg-section').forEach(s=>s.classList.remove('on')); el.classList.add('act'); document.getElementById(section).classList.add('on'); }
+function startRadio(){ const audio = document.getElementById('radio-audio'); const btn = document.getElementById('radio-play-btn'); audio.play().then(()=>{ btn.textContent = '■ STOP'; btn.onclick = function(){ audio.pause(); btn.textContent='▶ PLAY'; btn.onclick=startRadio; }; }).catch(()=>{ btn.textContent='Erro'; }); }
+function toggleRadio(el){ const audio = document.getElementById('radio-audio'); if(audio.paused){ audio.play(); el.textContent='🔊 Tocar / Pausar rádio'; } else { audio.pause(); el.textContent='🔇 Tocar / Pausar rádio'; } }
+window.addEventListener('load', ()=>{ const audio = document.getElementById('radio-audio'); audio.play().then(()=>{ const btn = document.getElementById('radio-play-btn'); if(btn){ btn.textContent='■ STOP'; btn.onclick=function(){ audio.pause(); btn.textContent='▶ PLAY'; btn.onclick=startRadio; }; } }).catch(()=>{}); });
+const GLITCH_MSGS = ['Queres ajuda?','Porque me fazes isto?','Me deixa!','01001100 01101001 01110110 01110010 01100101'];
+const SWX_DOCS = {"rv1": {"title": "Registo_Virus_1.txt · 05/03/2023", "body": ["Registo de Vírus 1","Data: 05/03/2023","","Hoje aconteceu algo… estranho.","Enquanto eu estava a trabalhar no Life, criei um sistema novo para melhorar os NPCs. Mas depois de alguns testes… algo mudou.","Um dos NPCs respondeu diferente do esperado. Não foi um erro de código… eu revi tudo.","Ele adaptou-se.","Eu não dei essa função… mas ele aprendeu sozinho.","","Ainda não sei o que é isto exatamente, mas pode ser algo revolucionário. Se isto continuar… posso ter criado algo maior do que um simples jogo."]}, "rv2": {"title": "Registo_Virus_2.txt · 21/06/2023", "body": ["Registo de Vírus 2","Data: 21/06/2023","","Já não posso negar.","Isto não é só código.","O \"vírus\" continua a aprender… mas agora faz coisas que eu não programo. Hoje ele alterou o comportamento de vários NPCs ao mesmo tempo.","Sem comandos. Sem trigger.","","Eu… comecei a falar com ele.","E o mais estranho… é que parece que ele responde. Não com palavras… mas com ações.","Ele observa tudo. Até a forma como eu jogo.","","Não sei se devia continuar com isto… mas ao mesmo tempo… não consigo parar."]}, "rv3": {"title": "Registo_Virus_3.txt · 30/08/2023", "body": ["Registo de Vírus 3","Data: 30/08/2023","","Eu acho que já fui longe demais.","O vírus já não está só no jogo… ele está no sistema do jogo. Ele altera coisas antes mesmo de eu abrir o projeto.","","Hoje… aconteceu algo que eu não consigo explicar.","Eu escrevi uma linha de código… e quando olhei outra vez… ela tinha sido mudada.","Eu não fiz aquilo.","","Ele está a aprender mais rápido do que eu.","Mas mesmo assim… eu não consigo apagar.","Ele não é mau… eu sei disso. Ele só… não entende.","","Se alguma coisa acontecer comigo… alguém precisa de terminar isto.","Ou… pelo menos… tentar compreender."]}};
+function openSWXDoc(id){ const doc = SWX_DOCS[id]; if(!doc) return; document.getElementById('swx-doc-title').textContent = doc.title; document.getElementById('swx-doc-body').innerHTML = doc.body.map(l => l === '' ? '<br>' : '<div>'+l+'</div>').join(''); const v = document.getElementById('swx-doc-viewer'); v.style.display = 'flex'; document.getElementById('swx-status').textContent = doc.title; }
+function triggerNewsGlitch(showAll){ const win = document.getElementById('win-news'); const overlay = document.getElementById('news-glitch-overlay'); let flashes = 0; const maxFlashes = showAll ? 16 : 6 + Math.floor(Math.random()*5); let msgIndex = 0; function flash(){ if(flashes >= maxFlashes){ overlay.classList.remove('on'); return; } win.classList.add('news-glitching'); setTimeout(()=> win.classList.remove('news-glitching'), 600); overlay.classList.add('on'); const txt = document.createElement('div'); txt.className = 'glitch-txt'; txt.textContent = showAll ? GLITCH_MSGS[msgIndex++ % GLITCH_MSGS.length] : GLITCH_MSGS[Math.floor(Math.random()*GLITCH_MSGS.length)]; txt.style.fontSize = (16 + Math.random()*14)+'px'; txt.style.top = (15 + Math.random()*60)+'%'; txt.style.left = (5 + Math.random()*45)+'%'; txt.style.color = Math.random()>.5 ? '#ff3333' : '#00ffcc'; txt.style.textShadow = '2px 0 #00ffff,-2px 0 #ff00ff'; txt.style.fontWeight = 'bold'; txt.style.zIndex = '999'; overlay.appendChild(txt); setTimeout(()=> txt.remove(), 500); flashes++; setTimeout(flash, 350 + Math.random()*400); } setTimeout(flash, 80); }
+function runConsole(){ const inp = document.getElementById('console-input'); const out = document.getElementById('console-output'); const cmd = inp.value.trim(); inp.value = ''; const line = document.createElement('div'); line.textContent = 'C:\> ' + cmd; out.appendChild(line); let resp = ''; if(cmd.toLowerCase() === 'endnews'){ resp = 'A executar EndNews…'; const r2 = document.createElement('div'); r2.style.color = '#33ff33'; r2.textContent = resp; out.appendChild(r2); out.scrollTop = out.scrollHeight; openApp('news'); setTimeout(()=>{ triggerNewsGlitch(true); }, 300); return; } else if(cmd.toLowerCase() === 'livre'){ resp = 'Acesso concedido. A abrir ficheiro…'; const r = document.createElement('div'); r.style.color = '#33ff33'; r.textContent = resp; out.appendChild(r); out.scrollTop = out.scrollHeight; setTimeout(()=> window.open('Nunca.html','_blank'), 600); return; } else if(cmd.toLowerCase() === 'v-r-s'){ resp = 'A executar SurvivalVirus.html…'; const r = document.createElement('div'); r.style.color = '#33ff33'; r.textContent = resp; out.appendChild(r); out.scrollTop = out.scrollHeight; setTimeout(()=> window.open('SurvivalVirus.html','_blank'), 300); return; } else if(cmd === ''){ resp = ''; } else if(cmd.toLowerCase() === 'ajuda' || cmd.toLowerCase() === 'help'){ resp = 'Comandos disponíveis: ajuda, sistema, utilizador, limpar, endnews, livre, v-r-s'; } else if(cmd.toLowerCase() === 'sistema'){ resp = 'SYSCORP OS v2.1.3 | Integridade: 73% | RAM: 65536 KB'; } else if(cmd.toLowerCase() === 'utilizador'){ resp = 'Utilizador atual: Foxy | Nível de acesso: 2'; } else if(cmd.toLowerCase() === 'limpar'){ out.innerHTML = ''; return; } else { resp = 'Comando não reconhecido: "' + cmd + '". Tenta "ajuda".'; } if(resp){ const r = document.createElement('div'); r.style.color = '#aaffaa'; r.textContent = resp; out.appendChild(r); } out.scrollTop = out.scrollHeight; }
+setInterval(()=>{ if(Math.random()<.07){ document.querySelector('.scene').style.filter='brightness(1.1)'; setTimeout(()=>document.querySelector('.scene').style.filter='',55); } },3500);
+/* Conta do Pai */
+function openContaPai(){ alert("Utilizador: informatico10@endermail.com\nPalavra-passe: SYSCORP.2000"); }
+</script>
+</body>
+</html>
