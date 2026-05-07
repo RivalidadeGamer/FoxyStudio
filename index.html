@@ -72,7 +72,7 @@ document.getElementById("btnp").onclick=function(){document.getElementById("over
 document.getElementById("mclose").onclick=function(){document.getElementById("overlay").classList.remove("open");};
 document.getElementById("overlay").onclick=function(e){if(e.target===this)this.classList.remove("open");};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.getElementById("overlay").classList.remove("open");});
-var FALLBACK={projetos:[{id:"p1",name:"ARG do Lifecraft",url:"https://foxystudio1.github.io/PC-antigo/"}]};
+var FALLBACK={projetos:[{id:"p1",name:"ARG do Lifecraft",url:"https://rivalidadegamer.github.io/FoxyStudio/PC-antigo/"}]};
 fetch("https://api.jsonbin.io/v3/b/"+BIN+"/latest",{headers:{"X-Master-Key":KEY}}).then(function(r){return r.ok?r.json():null;}).then(function(j){var d=j?j.record:FALLBACK;applySettings(d.settings);renderPost(d.post);renderProjectos(d.projetos||FALLBACK.projetos);renderXBtns(d.extraButtons||[]);}).catch(function(){renderPost(null);renderProjectos(FALLBACK.projetos);renderXBtns([]);});
 </script>
 </body>
